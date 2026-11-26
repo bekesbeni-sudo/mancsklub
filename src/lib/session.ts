@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export type Session =
-  // adminId is missing for the shared fallback login.
-  | { role: "admin"; adminId?: string; exp: number }
+  // adminId is missing for the shared fallback login. viewAs is the owner an admin is looking at as that owner.
+  | { role: "admin"; adminId?: string; viewAs?: string; exp: number }
   | { role: "clinic"; userId: string; exp: number }
   | { role: "owner"; ownerId: string; exp: number };
 

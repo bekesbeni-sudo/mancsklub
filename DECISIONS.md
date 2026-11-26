@@ -52,6 +52,10 @@
 - **Portal design and suggested clinics (2026-11-13):** the admin, clinic and owner portals now use the landing logo image (`site.logo`), the landing fonts (Inter Tight titles, Instrument Sans text, through the next/font variables) and a highlighted current menu item. Every portal has an "Élő oldal" button back to the public site. New page `/admin/javaslatok` lists every clinic name typed in on the landing page (the clinic box and the older signup field), grouped and one by one, with a CSV export.
 - **Branded email (2026-11-13):** the confirmation email uses `src/lib/email-template.ts`: table layout with inline styles, the logo and the two mascots as PNG from `public/email/` (Outlook and older Gmail cannot show WebP), images loaded from the live domain. Texts are in `t.email`. Replace `public/email/logo.png` with the logo if the brand changes.
 - **Social links (2026-11-13):** Facebook is `site.facebook`, linked from the footer and the signup success panel. The Facebook link in `LandingView.tsx` was edited by hand, so repeat it if the view is regenerated from the design. TikTok is still a placeholder.
+- **Design v2 in the owner area (2026-11-17):** at Benjamin's request the owner pages (`/gazdi`, its login pages) use design language v2 (2026-11-16 package): Figtree, one ink colour, pine as the only action colour, flat tinted cards, pill buttons, no gradients. Built for phones first: a top bar and a tab bar at the bottom of the screen, which becomes a tab switch in the top bar from 820px. The styles are in `src/styles/owner.css`, scoped to `.mk-o`, so the admin, clinic portal and landing keep v1 until they move over. The membership card is the one dark (pine-deep) block, and the pet cards take the four tints in turn.
+- **Web first (2026-11-17):** for now only the website is built, as a mobile-friendly web app. No home-screen install (PWA) and no App Store or Google Play app yet; those can wrap the same site later (brief Phase 2). New work is built and shown on the local dev server first and goes live only when Benjamin asks.
+- **Admin looks as an owner (2026-11-17):** each owner's admin page (`/admin/gazdik/[id]`) has a "Megnézem gazdiként" button. It opens `/gazdi` as that owner with no email link, while the admin stays logged in (the owner is kept in the signed admin session as `viewAs`, the admin login's end time does not change). A yellow bar shows the admin view, and "Vissza az adminba" (or the logout link) returns to the owner's admin page. Each use is logged in `audit_log` as `owner.view_as`. The owner area has no actions that change data today; any future one must refuse when `getOwner().viewedBy` is set.
+- **Owner discount visits (2026-11-17):** the owner's membership page has a "Kedvezményes ellátások" section listing the discounted unplanned-care visits a clinic recorded: date, clinic, full price, discount and what the owner paid, with the total saved. It does not show who recorded the entry. These entries cannot be corrected, so there is nothing to hide (`ownerDiscountVisits` in `src/lib/owner.ts`).
 - **Tab icon (2026-11-13):** the browser tab icon is the paw badge cut from `public/landing/logo.webp`, stored as `src/app/favicon.ico`, `icon.png` and `apple-icon.png`. These are brand files too: replace them together with the logo if the name or logo changes.
 - **Email confirmation (2026-11-13):** a signup stays on the waitlist right away and gets an email with a "Megerősítem" link to `/megerosites`. The confirmation happens on the page's button, not on opening the link. `waitlist_signups.confirmed_at` records it; the admin waitlist and the CSV show it. A repeat signup that is still unconfirmed gets the email again, at most once an hour. At launch only confirmed addresses get the newsletter. Needs `RESEND_API_KEY` and the sending domain; held back from production until those exist.
 - **Controller wording (2026-11-13):** at Benjamin's request the privacy page names the controller as "Mancsklub Kft. (1124 Budapest, Fürj u. 2.)" in a full sentence with the contact email, without "bejegyzés alatt" and without a registration number. The entry below is superseded on those two points. Lawyer to confirm, since a company under registration normally carries the "b.a." suffix.
@@ -61,7 +65,7 @@
 ## Still open
 
 - **Package margins:** at partner offer prices, a dog using everything in a year costs 33 400 Ft in Alap (fees 41 880), 82 600 Ft in Plusz (83 880), 127 400 Ft in Prémium (119 880) and 200 800 Ft in Prémium Max (179 880), allowances counted in full. Prémium and Prémium Max lose money at full use, so check them against expected usage.
-- Owner account, not built yet: naming a home clinic or a clinic to recruit (waits for the home clinic rule), a map of clinics, editing pet details, discount visits in the visit history.
+- Owner account, not built yet: naming a home clinic or a clinic to recruit (waits for the home clinic rule), a map of clinics, editing pet details.
 - Landing placeholders to fill in: Facebook and TikTok links. The cost estimates (300 to 600 and 180 to 400 thousand Ft, with their sources) and the "egész Magyarországon" and "országszerte" claims need a check before launch, as no clinic has signed yet.
 - Privacy policy: needs legal review, including the retention period. The new signup form no longer links to it next to the email field (only the footer does), so ask the lawyer whether that is enough.
 - Brief section 7: home clinic only or any partner (the code currently allows any active partner), waiting period, age limits, pet death or rehoming, legal entity. Also what an early cancellation costs under the 12-month commitment.
@@ -92,6 +96,66 @@
 - `/admin/levelek` has a "Kiküldés" button for the survey letter. One click sends at most 90 letters (Resend batch API), because the free plan allows 100 emails a day and signup confirmations need the rest. `survey_email_sent_at` makes sure nobody gets it twice; a failed batch is put back.
 - Only people from the survey who have not confirmed get it. The button needs a ticked "I understand this sends real emails" box, and every batch is in the audit log.
 - The letter says that confirming means weekly updates, so confirming after getting it also records marketing consent. Site signups who confirm do not get marketing consent from that click. To be checked by the lawyer with the other privacy questions.
+
+## 2026-11-23: Owner area as a dark glass phone app
+
+- The owner area (`/gazdi`) follows the glass design canvas: five tabs (Főoldal, Rendelők, Egészség, Kedvezmények, Profil) in a floating bar, plus the full-screen membership card, a medical record page and the package picker. It replaces design v2 in the owner area, at Benjamin's choice.
+- Built on real data: home (pet, package, this year's allowance), membership card with QR, profile and membership, partner clinics with search and a route link, and the package list with prices from the database.
+- Placeholder content, with a visible "Előnézet" notice: health folder, medical record and perks. Nothing there is stored, and the buttons that would act (upload, download, codes) are switched off.
+- Package switching is shown but switched off, because the rules for changing packages mid-commitment are not decided (brief section 7). The clinic's contact phone is not shown to owners, as it may be a person's own number.
+- The pet choice travels in the address as `?kedvenc=<pet id>`, matched only against the logged-in owner's pets.
+- On the live site (production build) the placeholder screens show a "hamarosan" message instead of the sample content, at Benjamin's choice. The tabs stay. In development they show the samples (`showSamples` in `src/components/owner-ui.tsx`).
+- Computer view (no design for it in the canvas, so made in the same look): from 960px wide the tab bar becomes a glass sidebar with the wordmark, and the screens split into two columns. On the clinics page the list sits on the left over the map. On a phone nothing changes, except that in the health folder the sharing switch now comes before the timeline.
+
+## 2026-11-23: Real map on the clinics page
+
+- The owner app's clinics page shows a real map (Leaflet) instead of the drawn picture. Pins in the app's style; clicking a pin picks the clinic in the list, and "Mutasd a térképen" flies the map to it. The search narrows both the list and the map. The map opens on the town with the most partner clinics.
+- "Saját helyem" asks the browser for the owner's position and sorts the list by distance. The position stays in the browser and is never sent to us.
+- Clinics have a map location (`latitude`, `longitude`, migration `20261123000000_clinic_location.sql`). The admin pastes it on the clinic's page from Google Maps. A clinic without one stays in the list with "Még nincs a térképen". The route button still opens Google Maps.
+- Map tiles: OpenStreetMap's own tiles, made dark with a CSS filter, no key needed. CARTO's dark map now asks for a key. To decide before launch: OpenStreetMap's tile servers are only for light use, so pick a provider (for example MapTiler or Stadia Maps, both need an account and a key). The setting is in `src/config/map.ts`.
+- Before launch: every active partner clinic needs its location entered in the admin.
+- On a phone the clinic list starts short at the bottom so the map has room; a handle opens the full list. The map's first view is set again whenever the layout settles (fonts, the admin banner, the list arriving), until the owner moves the map, searches or picks a clinic. Before this, a refresh could leave pins under the list or the search bar.
+
+## 2026-11-23: Owner app home page redone
+
+- The home page is now a set of cards from real data: a time-of-day greeting, the pet card with validity and monthly fee, the membership card with its QR code (tap to open it full screen), the year's allowance as tiles with an icon each (what is left first), a still map of the partner clinics that leads to the real map, and the last three visits.
+- In development only, two teasers lead to the health folder and the perks, marked "minta". On the live site they are left out.
+- Not added: an "already saved" figure. It would need a decision on which prices count as the saving, so it waits for that.
+
+## 2026-11-23: Health folder made clearer
+
+- The health folder now uses the owner's real pets (name, species) with sample content matched to the species, so it no longer shows other pets' names.
+- New parts: a "Közelgő" card with upcoming vaccines and check-ups and how many days are left, filters on the timeline (Mind, Vizsgálatok, Oltások, Labor, Receptek), and the timeline grouped by year with a colour per kind of event. The old "Oltások" and "Receptek" tiles, which looked clickable but did nothing, are gone; the filters do that job. `?szures=oltas` opens the timeline on vaccines, and the profile's "Oltások" link uses it.
+- Upload is shown as a "Hamarosan" row instead of a disabled button. On a phone, sharing and upload come after the timeline.
+- Still sample content in development only; the live site shows "hamarosan".
+
+## 2026-11-23: Perks page made clearer, with room for partner logos
+
+- Each offer is a card: the partner's logo, name, category and where it works (online, in store), the discount in large type, how long it is valid, and a "Kód megjelenítése" button that shows the coupon code with a copy button.
+- Logos: until a partner's logo file is in place, the card shows the partner's initials on a colour. A logo goes in `public/partners` and is named in the perk's `logo` field. When perks move into the database, the logo moves with them.
+- Above the offers: a three-step "how it works" strip and category filters with counts. The clinic dental discount stays the featured card; inviting a friend is its own row at the bottom.
+- Still sample content in development only; the live site shows "hamarosan".
+
+## 2026-11-23: Pet photo spot on the home page
+
+- The home hero shows a photo frame for the owner's own pet instead of the brand mascot (the mascot wears its own name on its collar, which looked wrong on someone else's pet). For now the frame is empty, with a paw, "Ide jön [név] fotója" and a camera button marked "hamarosan".
+- The frame is the `PetPhoto` part in `src/components/owner-ui.tsx`; it already shows a picture when given one. Later: owners upload a photo, and maybe we make a sticker from it with AI. Both need decisions first (where photos are stored, consent, moderation).
+- The same goes for the pet's picture everywhere in the owner app (pet switch, profile, health folder, record, membership card, home): `PetAvatar`, a paw on a soft colour until there is a photo. The brand mascots stay only as decoration (login, "coming soon", empty states, the perks feature card).
+
+## 2026-11-23: Owners log in with email and password
+
+- Owners now log in at `/gazdi/belepes` with email and password. The emailed link no longer logs anyone in: it only sets a password (first login) or a new one (forgotten password), then logs the owner in. Benjamin chose this: first password at the first link, then password only.
+- The link is asked for at `/gazdi/belepes/jelszo`, lives 1 hour (was 15 minutes) and works once. The same limits as before: one request a minute, five an hour, and the same answer for known and unknown addresses.
+- Passwords: at least 10 characters, stored only as a scrypt hash (the same as admin passwords). After 5 wrong passwords in a row the account waits 15 minutes; setting a new password through the link lifts it.
+- Migration `20261123000100_owner_password.sql` adds `password_hash`, `password_set_at`, `failed_logins`, `locked_until` and `last_login_at` to `owners`.
+- Not done yet: changing the password from inside the app (today it goes through the link), and logging out other devices when the password changes.
+
+## 2026-11-23: "Naptárba" buttons
+
+- A calendar button downloads a small calendar file (.ics), which phones and computers offer to add to their own calendar. Nothing is stored or sent to a calendar service, and no account is needed.
+- Real data: the membership's last day, with a reminder a week before at 9:00. The button is next to the validity date on the home page and on the membership page (`/gazdi/naptar/tagsag/[id]`, only for the owner's own membership).
+- Sample data, development only: each upcoming vaccine or check-up in the health folder, with a reminder the day before (`/gazdi/naptar/minta/[index]`).
+- One-off entries: if a date changes later, the calendar does not update. A calendar the owner subscribes to (updates on its own) needs a private, revocable link per owner and real health records first, so it waits. Wallet cards wait for the Apple and Google accounts in the company's name.
 
 ## 2026-11-26: Weekly newsletter and unsubscribe
 

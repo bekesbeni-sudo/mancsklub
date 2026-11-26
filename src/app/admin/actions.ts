@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/components/portal";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, setViewAs } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import {
   cancelMembership,
@@ -17,6 +17,7 @@ import { addPet, clinicFromInterest, markSignupConverted, petBelongsTo, updateOw
 import { hashPassword } from "@/lib/passwords";
 import { enrollMember } from "@/lib/portal-queries";
 import { t } from "@/messages";
+import { parseLocation } from "@/lib/geo";
 
 const p = t.portal;
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -53,18 +54,27 @@ async function auditClinic(actor: string, action: string, id: string, values: un
   );
 }
 
+// The map location field: empty clears it, a wrong value stops the save with a message.
+function clinicLocation(form: FormData): [number | null, number | null] | null {
+  const location = parseLocation(text(form, "location"));
+  if (location === "invalid") return null;
+  return location ? [location.lat, location.lng] : [null, null];
+}
+
 export async function createClinic(_: ActionState, form: FormData): Promise<ActionState> {
   const { actor } = await requireAdmin();
   if (!text(form, "name")) return { error: p.required };
+  const location = clinicLocation(form);
+  if (!location) return { error: p.admin.clinics.locationInvalid };
   let id: string;
   try {
     const db = await getDb();
     const values = clinicValues(form);
     const [row] = await db.query<{ id: string }>(
       `insert into clinics (name, contract_status, discount_percent, address, town, district,
-         contact_name, contact_email, contact_phone, notes)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id`,
-      values,
+         contact_name, contact_email, contact_phone, notes, latitude, longitude)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) returning id`,
+      [...values, ...location],
     );
     id = row.id;
     await auditClinic(actor, "clinic.create", id, values);
@@ -77,14 +87,17 @@ export async function createClinic(_: ActionState, form: FormData): Promise<Acti
 export async function updateClinic(id: string, _: ActionState, form: FormData): Promise<ActionState> {
   const { actor } = await requireAdmin();
   if (!text(form, "name")) return { error: p.required };
+  const location = clinicLocation(form);
+  if (!location) return { error: p.admin.clinics.locationInvalid };
   try {
     const db = await getDb();
     const values = clinicValues(form);
     await db.query(
       `update clinics set name = $2, contract_status = $3, discount_percent = $4, address = $5,
-         town = $6, district = $7, contact_name = $8, contact_email = $9, contact_phone = $10, notes = $11
+         town = $6, district = $7, contact_name = $8, contact_email = $9, contact_phone = $10, notes = $11,
+         latitude = $12, longitude = $13
        where id = $1`,
-      [id, ...values],
+      [id, ...values, ...location],
     );
     await auditClinic(actor, "clinic.update", id, values);
     revalidatePath(`/admin/rendelok/${id}`);
@@ -288,4 +301,18 @@ export async function addClinicFromInterest(interestId: string): Promise<void> {
   const { actor } = await requireAdmin();
   const clinicId = await clinicFromInterest(await getDb(), interestId, actor);
   redirect(clinicId ? `/admin/rendelok/${clinicId}` : "/admin/partnerek");
+}
+
+// Opens the owner area as this owner, without an email link. The admin stays logged in, and the visit is logged.
+export async function viewAsOwner(ownerId: string) {
+  const { actor } = await requireAdmin();
+  const db = await getDb();
+  const [owner] = await db.query<{ id: string }>("select id from owners where id::text = $1", [ownerId]);
+  if (!owner) redirect("/admin/gazdik");
+  await db.query(
+    "insert into audit_log (actor, action, entity, entity_id) values ($1, 'owner.view_as', 'owner', $2)",
+    [actor, owner.id],
+  );
+  await setViewAs(owner.id);
+  redirect("/gazdi");
 }

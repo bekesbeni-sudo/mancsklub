@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createMembership, redeem, voidRedemption } from "@/lib/ledger";
 import { openLocalDb } from "@/lib/local-db";
-import { consumeLoginToken, createLoginToken, ownerMembership, ownerPets, ownerVisits, partnerClinics } from "@/lib/owner";
-import { enrollMember } from "@/lib/portal-queries";
+import { hashPassword } from "@/lib/passwords";
+import { createLoginToken, loginWithPassword, setPasswordWithLink, ownerDiscountVisits, ownerMembership, ownerPets, ownerVisits, partnerClinics } from "@/lib/owner";
+import { enrollMember, recordDiscountVisit } from "@/lib/portal-queries";
 import type { Db } from "@/lib/queries";
 import { decodeSession, encodeSession } from "@/lib/session";
 
@@ -25,10 +26,13 @@ beforeEach(async () => {
   [{ id: clinicId }] = await db.query<{ id: string }>("insert into clinics (name, contract_status) values ('Partner', 'active') returning id");
 });
 
+const HASH = "00:00";
+const consumeLoginToken = (db: Db, token: string) => setPasswordWithLink(db, token, HASH);
+
 const age = (interval: string) => db.query(`update owner_login_tokens set created_at = created_at - interval '${interval}'`);
 
-describe("login links", () => {
-  it("logs in once with a link", async () => {
+describe("password links", () => {
+  it("sets the password once with a link", async () => {
     const token = await createLoginToken(db, "gazdi@example.hu");
     expect(await consumeLoginToken(db, token!)).toBe(ownerId);
     expect(await consumeLoginToken(db, token!)).toBeNull();
@@ -65,7 +69,7 @@ describe("login links", () => {
     expect(await createLoginToken(db, "gazdi@example.hu")).not.toBeNull();
   });
 
-  it("cancels the owner's other open links on login", async () => {
+  it("cancels the owner's other open links when one is used", async () => {
     const first = await createLoginToken(db, "gazdi@example.hu");
     await age("2 minutes");
     const second = await createLoginToken(db, "gazdi@example.hu");
@@ -79,6 +83,16 @@ describe("login links", () => {
               (select relrowsecurity from pg_class where oid = 'owner_login_tokens'::regclass) as rls`,
     );
     expect(row).toEqual({ anon: false, rls: true });
+  });
+
+  it("keeps the owner an admin is looking at inside the signed admin session", () => {
+    const secret = "x".repeat(32);
+    const token = encodeSession({ role: "admin", adminId: "b", viewAs: "a", exp: 2000 }, secret);
+    expect(decodeSession(token, secret, 1000)).toEqual({ role: "admin", adminId: "b", viewAs: "a", exp: 2000 });
+    const [payload, signature] = token.split(".");
+    const forged = Buffer.from(JSON.stringify({ role: "admin", viewAs: "c", exp: 2000 })).toString("base64url");
+    expect(decodeSession(`${forged}.${signature}`, secret, 1000)).toBeNull();
+    expect(payload).not.toBe(forged);
   });
 
   it("carries the owner in a signed session", () => {
@@ -124,8 +138,59 @@ describe("owner views", () => {
     expect(Object.keys(visits[0])).not.toContain("payable_ft");
   });
 
+  it("lists discount visits for this membership only, newest first", async () => {
+    const stranger = await member("masik@example.hu", "Cirmi", "cat");
+    await recordDiscountVisit(db, { membershipId, clinicId, visitDate: "2026-02-01", amountFt: 20000, discountFt: 2000, actor });
+    await recordDiscountVisit(db, { membershipId, clinicId, visitDate: "2026-04-01", amountFt: 15000, discountFt: 1500, actor });
+    await recordDiscountVisit(db, { membershipId: stranger.id, clinicId, visitDate: "2026-03-01", amountFt: 9000, discountFt: 900, actor });
+    const visits = await ownerDiscountVisits(db, membershipId);
+    expect(visits.map((v) => [v.visit_date, v.clinic_name, v.amount_ft, v.discount_ft])).toEqual([
+      ["2026-04-01", "Partner", 15000, 1500],
+      ["2026-02-01", "Partner", 20000, 2000],
+    ]);
+    expect(Object.keys(visits[0])).not.toContain("recorded_by");
+  });
+
   it("lists active partners only", async () => {
     await db.query("insert into clinics (name, contract_status) values ('Jelölt', 'prospect')");
     expect((await partnerClinics(db)).map((c) => c.name)).toEqual(["Partner"]);
+  });
+});
+
+describe("password login", () => {
+  async function setPassword(password: string) {
+    const token = await createLoginToken(db, "gazdi@example.hu");
+    return setPasswordWithLink(db, token!, await hashPassword(password));
+  }
+
+  it("cannot log in before a password is set, even with an empty one", async () => {
+    expect(await loginWithPassword(db, "gazdi@example.hu", "")).toBeNull();
+    expect(await loginWithPassword(db, "gazdi@example.hu", "barmi-jelszo")).toBeNull();
+  });
+
+  it("logs in with the password set through the link", async () => {
+    expect(await setPassword("jo-hosszu-jelszo")).toBe(ownerId);
+    expect(await loginWithPassword(db, "gazdi@example.hu", "jo-hosszu-jelszo")).toBe(ownerId);
+    expect(await loginWithPassword(db, "gazdi@example.hu", "rossz-jelszo")).toBeNull();
+    expect(await loginWithPassword(db, "senki@example.hu", "jo-hosszu-jelszo")).toBeNull();
+  });
+
+  it("locks for 15 minutes after five wrong passwords, and a new password lifts it", async () => {
+    await setPassword("jo-hosszu-jelszo");
+    for (let i = 0; i < 5; i++) expect(await loginWithPassword(db, "gazdi@example.hu", "rossz")).toBeNull();
+    expect(await loginWithPassword(db, "gazdi@example.hu", "jo-hosszu-jelszo")).toBe("locked");
+    await db.query("update owners set locked_until = now() - interval '1 second'");
+    expect(await loginWithPassword(db, "gazdi@example.hu", "rossz")).toBeNull();
+    expect(await loginWithPassword(db, "gazdi@example.hu", "jo-hosszu-jelszo")).toBe(ownerId);
+    for (let i = 0; i < 5; i++) await loginWithPassword(db, "gazdi@example.hu", "rossz");
+    await db.query("update owner_login_tokens set created_at = created_at - interval '2 minutes'");
+    await setPassword("masik-hosszu-jelszo");
+    expect(await loginWithPassword(db, "gazdi@example.hu", "masik-hosszu-jelszo")).toBe(ownerId);
+  });
+
+  it("stores only a hash of the password", async () => {
+    await setPassword("jo-hosszu-jelszo");
+    const [row] = await db.query<{ password_hash: string }>("select password_hash from owners where id = $1", [ownerId]);
+    expect(row.password_hash).not.toContain("jo-hosszu-jelszo");
   });
 });

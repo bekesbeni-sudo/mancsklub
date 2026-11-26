@@ -2,34 +2,40 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ActionForm } from "@/components/portal";
-import { Wordmark } from "@/components/shell";
+import { OwnerLoginFrame } from "@/components/owner-shell";
+import { OwnerWordmark } from "@/components/owner-ui";
 import { t } from "@/messages";
-import { requestLoginLink } from "../actions";
+import { ownerLogin } from "../actions";
 
 export const metadata: Metadata = { title: t.portal.owner.login.title };
 
 export default function OwnerLoginPage() {
   const l = t.portal.owner.login;
   return (
-    <div className="mk-login">
-      <div className="mk-login__card">
-        <Wordmark />
-        <div className="mk-login__pets">
-          <Image src="/mascots/nozi-sit.webp" alt="" width={52} height={52} />
-          <Image src="/mascots/makos-sit.webp" alt="" width={52} height={52} />
-        </div>
-        <h1 className="mk-title">{l.title}</h1>
-        <p className="mk-sub" style={{ marginBottom: 24 }}>{l.lead}</p>
-        <ActionForm action={requestLoginLink} submit={l.submit}>
-          <label className="mk-label">
-            {l.email}
-            <input className="mk-input" name="email" type="email" autoComplete="email" autoCapitalize="none" required />
-          </label>
-        </ActionForm>
-        <p style={{ marginTop: 20 }}>
-          <Link href="/belepes" className="mk-link">{l.staff}</Link>
-        </p>
+    <OwnerLoginFrame>
+      <OwnerWordmark />
+      <div className="mk-login__pets">
+        <Image src="/mascots/nozi-sit.webp" alt="" width={52} height={52} />
+        <Image src="/mascots/makos-sit.webp" alt="" width={52} height={52} />
       </div>
-    </div>
+      <h1 className="mk-o-h1">{l.title}</h1>
+      <p className="mk-o-sub">{l.lead}</p>
+      <ActionForm action={ownerLogin} submit={l.submit}>
+        <label className="mk-label">
+          {l.email}
+          <input className="mk-input" name="email" type="email" autoComplete="email" autoCapitalize="none" required />
+        </label>
+        <label className="mk-label">
+          {l.password}
+          <input className="mk-input" name="password" type="password" autoComplete="current-password" required maxLength={200} />
+        </label>
+      </ActionForm>
+      <p className="mk-o-login__foot">
+        {l.first} <Link href="/gazdi/belepes/jelszo" className="mk-o-link">{l.firstLink}</Link>
+      </p>
+      <p className="mk-o-login__foot" style={{ marginTop: 8 }}>
+        <Link href="/belepes" className="mk-o-link">{l.staff}</Link>
+      </p>
+    </OwnerLoginFrame>
   );
 }

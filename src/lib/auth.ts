@@ -15,19 +15,31 @@ function secret(): string {
   return value;
 }
 
-export async function startSession(
-  session: { role: "admin"; adminId?: string } | { role: "clinic"; userId: string } | { role: "owner"; ownerId: string },
-) {
-  const hours = session.role === "owner" ? OWNER_HOURS : STAFF_HOURS;
-  const exp = Date.now() + hours * 3600 * 1000;
-  const store = await cookies();
-  store.set(COOKIE, encodeSession({ ...session, exp }, secret()), {
+async function writeSession(session: Session) {
+  (await cookies()).set(COOKIE, encodeSession(session, secret()), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: hours * 3600,
+    maxAge: Math.max(0, Math.floor((session.exp - Date.now()) / 1000)),
   });
+}
+
+export async function startSession(
+  session: { role: "admin"; adminId?: string } | { role: "clinic"; userId: string } | { role: "owner"; ownerId: string },
+) {
+  const hours = session.role === "owner" ? OWNER_HOURS : STAFF_HOURS;
+  await writeSession({ ...session, exp: Date.now() + hours * 3600 * 1000 } as Session);
+}
+
+// An admin looks at the owner area as one owner, or stops with null. The admin login and its end time stay the same.
+// The caller checks requireAdmin first.
+export async function setViewAs(ownerId: string | null) {
+  const session = await readSession();
+  if (session?.role !== "admin") return;
+  const next: Session = { ...session, viewAs: ownerId ?? undefined };
+  if (!ownerId) delete next.viewAs;
+  await writeSession(next);
 }
 
 export async function endSession() {
@@ -83,15 +95,30 @@ export async function requireClinic() {
   return staff;
 }
 
-export async function getOwner() {
+export type Owner = { id: string; full_name: string; viewedBy: string | null };
+
+// An owner's own login, or an admin looking as that owner. viewedBy is then the admin's name.
+// Owner actions that change anything must refuse when viewedBy is set: the admin only looks.
+export async function getOwner(): Promise<Owner | null> {
   const session = await readSession();
-  if (session?.role !== "owner") return null;
+  let ownerId: string;
+  let viewedBy: string | null = null;
+  if (session?.role === "owner") {
+    ownerId = session.ownerId;
+  } else if (session?.role === "admin" && session.viewAs) {
+    const staff = await getStaff();
+    if (staff?.role !== "admin") return null;
+    ownerId = session.viewAs;
+    viewedBy = staff.name;
+  } else {
+    return null;
+  }
   const db = await getDb();
   const [owner] = await db.query<{ id: string; full_name: string }>(
     "select id, full_name from owners where id = $1",
-    [session.ownerId],
+    [ownerId],
   );
-  return owner ?? null;
+  return owner ? { ...owner, viewedBy } : null;
 }
 
 export async function requireOwner() {

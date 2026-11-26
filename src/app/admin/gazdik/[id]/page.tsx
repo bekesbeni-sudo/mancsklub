@@ -9,7 +9,7 @@ import { getDb } from "@/lib/db";
 import { formatFt } from "@/lib/format";
 import { getPackages } from "@/lib/queries";
 import { t } from "@/messages";
-import { createPet, saveOwner, savePet, startMembership } from "../../actions";
+import { createPet, saveOwner, savePet, startMembership, viewAsOwner } from "../../actions";
 
 const o = t.portal.admin.owners;
 
@@ -62,6 +62,12 @@ export default async function OwnerPage({ params }: PageProps<"/admin/gazdik/[id
     <>
       <Link href="/admin/gazdik" className="mk-back">{t.portal.back}</Link>
       <PageHead title={owner.full_name} sub={owner.email} />
+      <section className="mk-panel">
+        <form action={viewAsOwner.bind(null, id)}>
+          <button type="submit" className="mk-btn mk-btn--secondary">{o.viewAs}</button>
+        </form>
+        <p className="mk-muted" style={{ marginTop: 10 }}>{o.viewAsHint}</p>
+      </section>
       <section className="mk-panel">
         <h2 className="mk-h">{o.details}</h2>
         <ActionForm action={saveOwner.bind(null, id)} submit={o.save}>

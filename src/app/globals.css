@@ -2,6 +2,7 @@
 @import "../styles/tokens.css";
 @import "../styles/components.css";
 @import "../styles/app.css";
+@import "../styles/owner.css";
 
 @theme inline {
   --color-cream: #fbf7f2;

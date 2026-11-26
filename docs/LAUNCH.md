@@ -29,7 +29,7 @@ Claude can do the technical steps. The steps marked "you" need your accounts, pa
 12. Submit the same email again, and check that nothing changes.
 13. Submit the clinic form.
 14. Download both exports from `/admin/export/waitlist` and `/admin/export/clinics`.
-15. Create a test member in `/admin` with a real email of yours, request a login link at `/gazdi/belepes`, and check that the email arrives and the link opens the account. Owners cannot log in without `RESEND_API_KEY`.
+15. Create a test member in `/admin` with a real email of yours, ask for a password link at `/gazdi/belepes/jelszo`, check that the email arrives, set a password with it, then log out and log in at `/gazdi/belepes` with email and password. Owners cannot log in without `RESEND_API_KEY`.
 16. Check the site on a phone, delete the test rows, and add a rate limit to the forms, `/belepes` and `/gazdi/belepes` in Vercel's firewall, because the staff login has no attempt limit of its own yet.
 
 The connection to Supabase and the real sending of emails can only be tested here, because they were not available during the build.

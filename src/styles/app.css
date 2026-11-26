@@ -82,10 +82,3 @@
   .mk-main { padding: var(--space-6) var(--space-4) var(--space-8); }
   .mk-title { font-size: 28px; }
 }
-
-/* Owner membership card */
-.mk-card { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); flex-wrap: wrap; }
-.mk-card__label { margin-top: var(--space-4); font-size: 13px; color: var(--ink-soft); }
-.mk-card__code { font-size: 22px; font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
-.mk-card__qr { flex: none; width: 180px; height: 180px; padding: 8px; background: #fff; border-radius: var(--radius-md); }
-.mk-card__qr svg { display: block; width: 100%; height: 100%; }

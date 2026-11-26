@@ -14,12 +14,14 @@ export type ClinicRow = {
   contact_email: string | null;
   contact_phone: string | null;
   notes: string | null;
+  latitude: number | null;
+  longitude: number | null;
 };
 
 export function listClinics(db: Db): Promise<ClinicRow[]> {
   return db.query<ClinicRow>(
     `select id, name, contract_status, discount_percent::text, address, town, district,
-            contact_name, contact_email, contact_phone, notes
+            contact_name, contact_email, contact_phone, notes, latitude, longitude
      from clinics order by name`,
   );
 }
@@ -27,7 +29,7 @@ export function listClinics(db: Db): Promise<ClinicRow[]> {
 export async function getClinic(db: Db, id: string): Promise<ClinicRow | null> {
   const rows = await db.query<ClinicRow>(
     `select id, name, contract_status, discount_percent::text, address, town, district,
-            contact_name, contact_email, contact_phone, notes
+            contact_name, contact_email, contact_phone, notes, latitude, longitude
      from clinics where id = $1`,
     [id],
   );

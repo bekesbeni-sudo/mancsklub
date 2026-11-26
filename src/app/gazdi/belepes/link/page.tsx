@@ -1,35 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/portal";
-import { Wordmark } from "@/components/shell";
+import { OwnerLoginFrame } from "@/components/owner-shell";
+import { OwnerWordmark } from "@/components/owner-ui";
 import { t } from "@/messages";
-import { confirmLogin } from "../../actions";
+import { setOwnerPassword } from "../../actions";
 
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: t.portal.owner.confirm.title,
+  title: t.portal.owner.setPassword.title,
   referrer: "same-origin",
   robots: { index: false },
 };
 
-// The login happens on the button, not on opening the link: mail scanners open links on their own.
-export default async function ConfirmLoginPage({ searchParams }: PageProps<"/gazdi/belepes/link">) {
+// The link is used up only when the form is sent, not on opening it: mail scanners open links on their own.
+export default async function SetOwnerPasswordPage({ searchParams }: PageProps<"/gazdi/belepes/link">) {
   const { token } = await searchParams;
-  const c = t.portal.owner.confirm;
+  const s = t.portal.owner.setPassword;
   return (
-    <div className="mk-login">
-      <div className="mk-login__card">
-        <Wordmark />
-        <h1 className="mk-title" style={{ marginTop: 24 }}>{c.title}</h1>
-        <p className="mk-sub" style={{ marginBottom: 24 }}>{c.lead}</p>
-        <ActionForm action={confirmLogin} submit={c.submit}>
-          <input type="hidden" name="token" value={typeof token === "string" ? token : ""} />
-        </ActionForm>
-        <p style={{ marginTop: 20 }}>
-          <Link href="/gazdi/belepes" className="mk-link">{c.again}</Link>
-        </p>
-      </div>
-    </div>
+    <OwnerLoginFrame>
+      <OwnerWordmark />
+      <h1 className="mk-o-h1">{s.title}</h1>
+      <p className="mk-o-sub">{s.lead}</p>
+      <ActionForm action={setOwnerPassword} submit={s.submit}>
+        <input type="hidden" name="token" value={typeof token === "string" ? token : ""} />
+        <label className="mk-label">
+          {s.password}
+          <input className="mk-input" name="password" type="password" autoComplete="new-password" minLength={10} maxLength={200} required />
+        </label>
+        <label className="mk-label">
+          {s.again}
+          <input className="mk-input" name="again" type="password" autoComplete="new-password" minLength={10} maxLength={200} required />
+        </label>
+      </ActionForm>
+      <p className="mk-o-login__foot">
+        <Link href="/gazdi/belepes/jelszo" className="mk-o-link">{s.again2}</Link>
+      </p>
+    </OwnerLoginFrame>
   );
 }
