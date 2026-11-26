@@ -92,3 +92,11 @@
 - `/admin/levelek` has a "Kiküldés" button for the survey letter. One click sends at most 90 letters (Resend batch API), because the free plan allows 100 emails a day and signup confirmations need the rest. `survey_email_sent_at` makes sure nobody gets it twice; a failed batch is put back.
 - Only people from the survey who have not confirmed get it. The button needs a ticked "I understand this sends real emails" box, and every batch is in the audit log.
 - The letter says that confirming means weekly updates, so confirming after getting it also records marketing consent. Site signups who confirm do not get marketing consent from that click. To be checked by the lawyer with the other privacy questions.
+
+## 2026-11-26: Weekly newsletter and unsubscribe
+
+- The newsletter text lives in `t.newsletter`, and its `key` marks who got that issue (`newsletter_sends`). For a new letter, change the texts and the key.
+- It goes only to people who confirmed their address and have marketing consent (the survey people who confirmed after the survey letter). Site signups were told "Csak az indulásról írunk", so they do not get it. To widen this, ask the lawyer first.
+- `/admin/levelek` has a test send (own address only, not recorded) and a send button, at most 90 per click, like the survey letter.
+- Every newsletter has an unsubscribe link (`/leiratkozas`, signed token, works on the button, not on opening) and a `List-Unsubscribe` header. Unsubscribing sets `unsubscribed_at` and withdraws the marketing consent.
+- First issue: the insurance survey (Google Form), owner's text, lightly edited.

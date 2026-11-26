@@ -248,3 +248,57 @@ export async function signupIdByEmail(db: Db, email: string): Promise<string | n
   const [row] = await db.query<{ id: string }>("select id from waitlist_signups where email = $1", [email.toLowerCase()]);
   return row?.id ?? null;
 }
+
+// The newsletter goes only to people who confirmed their address and asked for the weekly updates.
+const SUBSCRIBED = "confirmed_at is not null and marketing_consent and unsubscribed_at is null";
+
+export type NewsletterAudience = { total: number; sent: number; left: number; unsubscribed: number; invalid: string[] };
+
+export async function newsletterAudience(db: Db, newsletter: string): Promise<NewsletterAudience> {
+  const [row] = await db.query<{ total: number; sent: number; left: number; unsubscribed: number }>(
+    `select count(*) filter (where ${SUBSCRIBED})::int as total,
+            count(*) filter (where ${SUBSCRIBED} and n.signup_id is not null)::int as sent,
+            count(*) filter (where ${SUBSCRIBED} and n.signup_id is null and ${SENDABLE})::int as left,
+            count(unsubscribed_at)::int as unsubscribed
+     from waitlist_signups s
+     left join newsletter_sends n on n.signup_id = s.id and n.newsletter = $1`,
+    [newsletter],
+  );
+  const invalid = await db.query<{ email: string }>(
+    `select email from waitlist_signups where ${SUBSCRIBED} and not (${SENDABLE}) order by email`,
+  );
+  return { ...(row ?? { total: 0, sent: 0, left: 0, unsubscribed: 0 }), invalid: invalid.map((r) => r.email) };
+}
+
+// Records the next batch as sent and returns it. If sending then fails, releaseNewsletterBatch undoes it.
+export async function claimNewsletterBatch(
+  db: Db,
+  newsletter: string,
+  limit: number,
+  actor: string,
+): Promise<{ id: string; email: string }[]> {
+  return db.transaction(async (tx) => {
+    const rows = await tx.query<{ id: string; email: string }>(
+      `with pick as (
+         select id, email from waitlist_signups s
+         where ${SUBSCRIBED} and ${SENDABLE}
+           and not exists (select 1 from newsletter_sends n where n.signup_id = s.id and n.newsletter = $1)
+         order by created_at limit $2 for update skip locked
+       ), sent as (
+         insert into newsletter_sends (newsletter, signup_id) select $1, id from pick
+         on conflict do nothing returning signup_id
+       )
+       select pick.id, pick.email from pick join sent on sent.signup_id = pick.id`,
+      [newsletter, limit],
+    );
+    if (rows.length > 0) await audit(tx, actor, "newsletter.send", "waitlist", newsletter, { count: rows.length });
+    return rows;
+  });
+}
+
+export async function releaseNewsletterBatch(db: Db, newsletter: string, ids: string[]): Promise<void> {
+  await db.query("delete from newsletter_sends where newsletter = $1 and signup_id::text = any($2::text[])", [
+    newsletter,
+    ids,
+  ]);
+}

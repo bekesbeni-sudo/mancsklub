@@ -114,6 +114,19 @@ export async function confirmWaitlistSignup(db: Db, signupId: string): Promise<b
   return rows.length > 0;
 }
 
+// Unsubscribing from the newsletter also withdraws the marketing consent. True when the signup exists.
+export async function unsubscribeSignup(db: Db, signupId: string): Promise<boolean> {
+  const rows = await db.query(
+    `update waitlist_signups set
+       unsubscribed_at = coalesce(unsubscribed_at, now()),
+       marketing_consent = false,
+       marketing_consent_at = null
+     where id::text = $1 returning id`,
+    [signupId],
+  );
+  return rows.length > 0;
+}
+
 export async function addClinicSuggestion(db: Db, clinicName: string, signupId: string | null): Promise<void> {
   await db.query(
     `insert into clinic_suggestions (clinic_name, signup_id)

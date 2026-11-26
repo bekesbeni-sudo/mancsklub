@@ -71,7 +71,7 @@ const signoffRow = (bye: string, team: string) =>
   `<tr><td style="padding:16px 0 0;font-family:${FONT};font-size:15px;line-height:1.6;color:${C.ink};">${escapeHtml(bye)}<br><strong>${escapeHtml(team)}</strong></td></tr>`;
 
 // The frame around every email we send: logo, white card, social links and a footer.
-function emailShell(o: { subject: string; preheader: string; reason: string; rows: string }): string {
+function emailShell(o: { subject: string; preheader: string; reason: string; rows: string; unsubscribe?: { label: string; url: string } }): string {
   const e = t.email;
   const h = escapeHtml;
   return `<!doctype html>
@@ -99,7 +99,7 @@ function emailShell(o: { subject: string; preheader: string; reason: string; row
     <tr><td align="center" style="padding:24px 16px 0;font-family:${FONT};font-size:13px;line-height:1.6;color:${C.soft};">
       ${h(e.follow)} <a href="${h(site.instagram)}" style="color:${C.tan};font-weight:700;text-decoration:none;">${h(e.instagram)}</a> &middot; <a href="${h(site.facebook)}" style="color:${C.tan};font-weight:700;text-decoration:none;">${h(e.facebook)}</a>
     </td></tr>
-    <tr><td align="center" style="padding:8px 16px 0;font-family:${FONT};font-size:12px;line-height:1.6;color:${C.soft};">${h(o.reason)}</td></tr>
+    <tr><td align="center" style="padding:8px 16px 0;font-family:${FONT};font-size:12px;line-height:1.6;color:${C.soft};">${h(o.reason)}${o.unsubscribe ? ` <a href="${h(o.unsubscribe.url)}" style="color:${C.soft};text-decoration:underline;">${h(o.unsubscribe.label)}</a>` : ""}</td></tr>
     <tr><td align="center" style="padding:8px 16px 0;font-family:${FONT};font-size:12px;line-height:1.6;color:${C.soft};">
       <a href="${asset("/")}" style="color:${C.soft};text-decoration:none;">${h(site.domain)}</a> &middot; <a href="mailto:${h(site.contactEmail)}" style="color:${C.soft};text-decoration:none;">${h(site.contactEmail)}</a>
     </td></tr>
@@ -164,6 +164,57 @@ export function surveyEmailHtml(confirmUrl: string): string {
     signoffRow(s.bye, s.team),
   ].join("\n        ");
   return emailShell({ subject: s.subject, preheader: s.preheader, reason: s.reason, rows });
+}
+
+// The weekly newsletter: news, a highlighted box with the main ask, one button, and an unsubscribe link.
+export function newsletterEmailHtml(unsubscribeUrl: string): string {
+  const n = t.newsletter;
+  const h = escapeHtml;
+  const highlight = n.highlight
+    .map(
+      (p, i) =>
+        `<div style="font-family:${FONT};font-size:15px;line-height:1.6;color:${C.ink};padding:0 0 ${i === n.highlight.length - 1 ? 0 : 12}px;">${h(p)}</div>`,
+    )
+    .join("\n              ");
+  const rows = [
+    petsRow(),
+    titleRow(n.title),
+    paragraphRows([n.hello, ...n.intro], 24),
+    `<tr><td style="padding:0 0 24px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f7efe6;border-radius:18px;">
+            <tr><td style="padding:22px 22px 20px;">
+              <div style="font-family:${FONT};font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:${C.tan};padding:0 0 14px;">${h(n.highlightTitle)}</div>
+              ${highlight}
+            </td></tr>
+          </table>
+        </td></tr>`,
+    buttonRow(n.button, n.buttonUrl, "primary", 8),
+    `<tr><td align="center" style="font-family:${FONT};font-size:14px;line-height:1.5;color:${C.soft};padding:0 0 28px;">${h(n.buttonNote)}</td></tr>`,
+    paragraphRows(n.outro, 8),
+    signoffRow(n.bye, n.team),
+  ].join("\n        ");
+  return emailShell({
+    subject: n.subject,
+    preheader: n.preheader,
+    reason: n.reason,
+    rows,
+    unsubscribe: { label: n.unsubscribe, url: unsubscribeUrl },
+  });
+}
+
+// The same newsletter as plain text, for email apps that do not show HTML.
+export function newsletterEmailText(unsubscribeUrl: string): string {
+  const n = t.newsletter;
+  return [
+    n.hello,
+    ...n.intro,
+    n.highlightTitle.toUpperCase(),
+    ...n.highlight,
+    `${n.button} (${n.buttonNote.toLowerCase().replace(/\.$/, "")}): ${n.buttonUrl}`,
+    ...n.outro,
+    `${n.bye}\n${n.team}`,
+    `${n.reason}\n${n.unsubscribe}: ${unsubscribeUrl}`,
+  ].join("\n\n");
 }
 
 export function confirmationEmailHtml(url: string): string {
