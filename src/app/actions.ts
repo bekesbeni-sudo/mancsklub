@@ -12,15 +12,8 @@ import {
   addWaitlistSignup,
   claimConfirmationEmail,
   confirmWaitlistSignup,
-  unsubscribeSignup,
 } from "@/lib/queries";
-import {
-  confirmToken,
-  readConfirmToken,
-  readSignupToken,
-  readUnsubscribeToken,
-  signupToken,
-} from "@/lib/signup-token";
+import { confirmToken, readConfirmToken, readSignupToken, signupToken } from "@/lib/signup-token";
 import { clinicSchema, clinicSuggestionSchema, fieldErrors, waitlistSchema } from "@/lib/validation";
 import { t } from "@/messages";
 
@@ -54,17 +47,6 @@ export async function confirmSignup(_: { error?: string; ok?: string }, form: Fo
     console.error("Waitlist confirmation failed", error);
   }
   return { error: t.confirm.failed };
-}
-
-// The unsubscribe button on /leiratkozas. The id comes from the signed link, never from the form itself.
-export async function unsubscribe(_: { error?: string; ok?: string }, form: FormData) {
-  const id = readUnsubscribeToken(String(form.get("token") ?? ""));
-  try {
-    if (id && (await unsubscribeSignup(await getDb(), id))) return { ok: t.unsubscribe.done };
-  } catch (error) {
-    console.error("Unsubscribe failed", error);
-  }
-  return { error: t.unsubscribe.failed };
 }
 
 export type JoinResult = { ok: true; token: string } | { ok: false; message: string };

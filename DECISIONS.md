@@ -100,3 +100,10 @@
 - `/admin/levelek` has a test send (own address only, not recorded) and a send button, at most 90 per click, like the survey letter.
 - Every newsletter has an unsubscribe link (`/leiratkozas`, signed token, works on the button, not on opening) and a `List-Unsubscribe` header. Unsubscribing sets `unsubscribed_at` and withdraws the marketing consent.
 - First issue: the insurance survey (Google Form), owner's text, lightly edited.
+
+## 2026-11-26: Newsletters go out as Resend broadcasts
+
+- The owner wanted the whole waitlist (407) at once, so the first newsletter went out as a Resend broadcast instead of the admin page's 90-a-day batches. The owner chose to include people who had not asked for weekly updates, after being told about the risk.
+- The newsletter section of `/admin/levelek`, its sending code and the `/leiratkozas` page are removed. Resend handles unsubscribes for broadcasts (`{{{RESEND_UNSUBSCRIBE_URL}}}`), so our database does not know who unsubscribed there.
+- `newsletterEmailHtml` and `newsletterEmailText` stay, to make the broadcast's HTML from `t.newsletter`. The `unsubscribed_at` column and `newsletter_sends` table from the migration stay in the database, unused.
+

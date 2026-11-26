@@ -167,9 +167,17 @@ export function surveyEmailHtml(confirmUrl: string): string {
 }
 
 // The weekly newsletter: news, a highlighted box with the main ask, one button, and an unsubscribe link.
+// Newsletter texts mark bold parts with **double stars**.
+const bold = (html: string) => html.replace(/\*\*(.+?)\*\*/g, `<strong style="color:${C.ink};">$1</strong>`);
+const unstar = (value: string) => value.replace(/\*\*/g, "");
+
 export function newsletterEmailHtml(unsubscribeUrl: string): string {
   const n = t.newsletter;
-  const h = escapeHtml;
+  const h = (value: string) => bold(escapeHtml(value));
+  const rich = (paragraphs: string[], lastGap: number) =>
+    paragraphs
+      .map((p, i) => `<tr><td style="${text}padding:0 0 ${i === paragraphs.length - 1 ? lastGap : 12}px;">${h(p)}</td></tr>`)
+      .join("\n        ");
   const highlight = n.highlight
     .map(
       (p, i) =>
@@ -179,7 +187,7 @@ export function newsletterEmailHtml(unsubscribeUrl: string): string {
   const rows = [
     petsRow(),
     titleRow(n.title),
-    paragraphRows([n.hello, ...n.intro], 24),
+    rich([n.hello, ...n.intro], 24),
     `<tr><td style="padding:0 0 24px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f7efe6;border-radius:18px;">
             <tr><td style="padding:22px 22px 20px;">
@@ -190,7 +198,7 @@ export function newsletterEmailHtml(unsubscribeUrl: string): string {
         </td></tr>`,
     buttonRow(n.button, n.buttonUrl, "primary", 8),
     `<tr><td align="center" style="font-family:${FONT};font-size:14px;line-height:1.5;color:${C.soft};padding:0 0 28px;">${h(n.buttonNote)}</td></tr>`,
-    paragraphRows(n.outro, 8),
+    rich(n.outro, 8),
     signoffRow(n.bye, n.team),
   ].join("\n        ");
   return emailShell({
@@ -205,7 +213,7 @@ export function newsletterEmailHtml(unsubscribeUrl: string): string {
 // The same newsletter as plain text, for email apps that do not show HTML.
 export function newsletterEmailText(unsubscribeUrl: string): string {
   const n = t.newsletter;
-  return [
+  return unstar([
     n.hello,
     ...n.intro,
     n.highlightTitle.toUpperCase(),
@@ -214,7 +222,7 @@ export function newsletterEmailText(unsubscribeUrl: string): string {
     ...n.outro,
     `${n.bye}\n${n.team}`,
     `${n.reason}\n${n.unsubscribe}: ${unsubscribeUrl}`,
-  ].join("\n\n");
+  ].join("\n\n"));
 }
 
 export function confirmationEmailHtml(url: string): string {

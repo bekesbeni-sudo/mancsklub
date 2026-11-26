@@ -1,13 +1,7 @@
 import "server-only";
 import { site } from "@/config/site";
 import { t } from "@/messages";
-import {
-  adminPasswordEmailHtml,
-  confirmationEmailHtml,
-  newsletterEmailHtml,
-  newsletterEmailText,
-  surveyEmailHtml,
-} from "./email-template";
+import { adminPasswordEmailHtml, confirmationEmailHtml, surveyEmailHtml } from "./email-template";
 
 async function send(to: string, subject: string, text: string, html?: string): Promise<boolean> {
   try {
@@ -99,43 +93,6 @@ export async function sendSurveyBatch(items: { to: string; confirmUrl: string }[
     return response.ok;
   } catch (error) {
     console.error("Survey batch failed", error);
-    return false;
-  }
-}
-
-// The weekly newsletter, up to 100 in one Resend batch call. Each letter has its own unsubscribe
-// link, also in the List-Unsubscribe header so email apps can show their own button. Returns whether
-// Resend accepted them.
-export async function sendNewsletterBatch(items: { to: string; unsubscribeUrl: string }[]): Promise<boolean> {
-  if (items.length === 0) return true;
-  if (!process.env.RESEND_API_KEY) {
-    if (process.env.NODE_ENV === "production") {
-      console.error("RESEND_API_KEY is not set, newsletter not sent");
-      return false;
-    }
-    for (const item of items) console.info(`Newsletter to ${item.to}, unsubscribe link: ${item.unsubscribeUrl}`);
-    return true;
-  }
-  const n = t.newsletter;
-  try {
-    const response = await fetch("https://api.resend.com/emails/batch", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify(
-        items.map((item) => ({
-          from: `${site.name} <${site.contactEmail}>`,
-          to: item.to,
-          subject: n.subject,
-          text: newsletterEmailText(item.unsubscribeUrl),
-          html: newsletterEmailHtml(item.unsubscribeUrl),
-          headers: { "List-Unsubscribe": `<${item.unsubscribeUrl}>` },
-        })),
-      ),
-    });
-    if (!response.ok) console.error(`Newsletter batch failed: ${response.status} ${await response.text()}`);
-    return response.ok;
-  } catch (error) {
-    console.error("Newsletter batch failed", error);
     return false;
   }
 }

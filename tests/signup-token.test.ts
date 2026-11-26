@@ -36,13 +36,4 @@ describe("signup token", () => {
     expect(tokens.readConfirmToken("nem.jo")).toBeNull();
     expect(tokens.readConfirmToken(null)).toBeNull();
   });
-
-  it("gives an unsubscribe link that cannot be used to confirm, and the other way round", () => {
-    const token = tokens.unsubscribeToken(id);
-    expect(tokens.readUnsubscribeToken(token)).toBe(id);
-    expect(tokens.readUnsubscribeToken(token.replace("6", "7"))).toBeNull();
-    expect(tokens.readConfirmToken(token)).toBeNull();
-    expect(tokens.readUnsubscribeToken(tokens.confirmToken(id))).toBeNull();
-    expect(tokens.readUnsubscribeToken(null)).toBeNull();
-  });
 });

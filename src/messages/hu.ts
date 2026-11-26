@@ -395,20 +395,19 @@ export const hu = {
     body: (siteUrl: string, confirmUrl: string) =>
       `Sziasztok, gazdik!\n\nPár hete küldtünk nektek egy rövid kérdőívet, hogy jobban megértsük, hogyan jártok állatorvoshoz a kedvenceitekkel, és miben tudnánk segíteni.\n\nMeglepően sokan töltöttétek ki, amit nagyon köszönünk! A válaszaitokból két dolog egyértelműen kiderült:\n1. Az állatorvosi költség valódi teher, főleg a váratlan kiadások.\n2. Sokan nyitottak lennétek egy olyan megoldásra, amely ezt kiszámíthatóbbá és kedvezőbbé teszi.\n\nEzért nem ültünk tétlenül. Örömmel jelentjük be, hogy a ti visszajelzéseitek alapján ${site.name} néven belevágtunk.\n\nElindult a weboldalunk, itt találod: ${siteUrl}\n\nMost gőzerővel azon dolgozunk, hogy minél több partnerrendelőt megnyerjünk, és nektek minél több lehetőségetek legyen az induláskor. Ha van kedvenc rendelőd, írd meg nekünk (elég válaszolni erre a levélre), és megkeressük őket!\n\nNem fogunk spamelni. Hetente egy rövid levelet küldünk arról, hogyan haladunk, és az elsők között szólunk, amikor indulunk. Ha kíváncsi vagy rá, itt tudod megerősíteni az e-mail-címedet:\n${confirmUrl}\n\nHa nem erősíted meg, több levelet nem küldünk.\n\nKöszönjük, hogy velünk vagytok!\nA ${site.name} csapata`,
   },
-  // The weekly newsletter. `key` marks who got this issue, so change it for every new letter.
+  // The newsletter, sent as a Resend broadcast. **text** is shown in bold.
   newsletter: {
-    key: "2026-11-biztositas",
     subject: "Egy bónusz, amin dolgozunk: építsük együtt a biztosítást 🐾",
     preheader: "Egy 5 perces kérdőív, és te mondod meg, mi kerüljön bele.",
     title: "Heti hírek",
     hello: "Sziasztok, gazdik!",
     intro: [
-      "Ahogy ígértük, jelentkezünk a heti hírekkel. Nagyon sok ajánlást kaptunk rendelőkre, köszönjük! Gőzerővel dolgozunk, hogy a lehető legjobb csomagokat rakjuk össze nektek.",
+      "Ahogy ígértük, jelentkezünk a heti hírekkel. **Nagyon sok ajánlást kaptunk rendelőkre**, köszönjük! Gőzerővel dolgozunk, hogy a lehető legjobb csomagokat rakjuk össze nektek.",
     ],
     highlightTitle: "Egy bónusz, amin dolgozunk",
     highlight: [
-      "Sokan írtátok, hogy nincs biztosításotok a kedvenceitekre. A megelőző csomagjaink leveszik rólatok a rutinvizsgálatok terhét, de ha nagyobb baj történik, azt nem fedezik. Úgy gondoljuk, egy gazdi akkor tud igazán megnyugodni, ha minden költsége fedezve van.",
-      "A mostani, kevésbé ideális biztosításoktól el szeretnénk térni, ezért ezt teljesen a ti igényeitekre építjük. Készítettünk egy rövid kérdőívet, hogy kiderüljön, pontosan mi kerüljön bele.",
+      "Sokan írtátok, hogy nincs biztosításotok a kedvenceitekre. A megelőző csomagjaink leveszik rólatok a rutinvizsgálatok terhét, de ha nagyobb baj történik, azt nem fedezik. Úgy gondoljuk, **egy gazdi akkor tud igazán megnyugodni, ha minden költsége fedezve van.**",
+      "A mostani, kevésbé ideális biztosításoktól el szeretnénk térni, ezért ezt **teljesen a Ti igényeitekre építjük.** Készítettünk egy rövid kérdőívet, hogy kiderüljön, pontosan mi kerüljön bele.",
     ],
     button: "Kitöltöm a kérdőívet",
     buttonUrl:
@@ -416,21 +415,12 @@ export const hu = {
     buttonNote: "Kb. 5 perc.",
     outro: [
       "Ez a filozófiánk: ezt a klubot közösen építjük veletek, mert így lehet igazán jó terméket készíteni. Veletek és értetek dolgozunk!",
-      "Addig is kitartás, már nincs messze az indulás.",
+      "Addig is kitartás, **már nincs messze az indulás!**",
     ],
     bye: "Szép napot és jó egészséget a kedvenceiteknek, meg persze nektek is! ;)",
     team: `Beni, ${site.name}`,
-    reason: `Ezt a levelet azért kaptad, mert feliratkoztál a ${site.name} heti híreire.`,
+    reason: `Ezt a levelet azért kaptad, mert feliratkoztál a ${site.name} várólistájára.`,
     unsubscribe: "Leiratkozás",
-  },
-  unsubscribe: {
-    metaTitle: `Leiratkozás | ${site.name}`,
-    title: "Leiratkozás",
-    lead: "A gomb megnyomásával leiratkozol a heti híreinkről. Több hírlevelet nem küldünk.",
-    submit: "Leiratkozom",
-    done: "Leiratkoztál, több hírlevelet nem küldünk. Ha meggondolod magad, írj nekünk egy e-mailt.",
-    failed: "Ez a link nem érvényes. Írj nekünk, és kézzel leiratkoztatunk.",
-    home: "Vissza a főoldalra",
   },
   confirm: {
     metaTitle: `Feliratkozás megerősítése | ${site.name}`,
@@ -593,13 +583,6 @@ export const hu = {
         needOwnLogin: "Próbát csak saját fiókkal tudsz küldeni. Lépj be a saját e-mail-címeddel.",
         notOnList: "A próbalevélben a megerősítő gomb csak akkor működik, ha a címed rajta van a várólistán.",
         preview: "Előnézet",
-        newsletterTitle: "Hírlevél",
-        newsletterAudience: (total: number, sent: number, left: number, unsubscribed: number) =>
-          `${total} fő kér heti híreket. Ebből ${sent} fő kapta meg ezt a levelet, ${left} főnek még nem ment ki. Eddig ${unsubscribed} fő iratkozott le.`,
-        newsletterWho:
-          "Csak az kapja meg, aki megerősítette a címét és kérte a heti híreket (ezt a kérdőíves levélben ígértük). Akik az oldalon iratkoztak fel, azoknak azt írtuk, hogy csak az indulásról szólunk, ezért ők nem kapják meg.",
-        newsletterSendTitle: "Hírlevél kiküldése",
-        newsletterPreview: "A hírlevél előnézete",
       },
       team: {
         title: "Csapat",

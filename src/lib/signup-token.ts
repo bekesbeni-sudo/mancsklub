@@ -45,20 +45,3 @@ export function readConfirmToken(token: string | null): string | null {
   const expected = Buffer.from(signConfirm(id));
   return given.length === expected.length && timingSafeEqual(given, expected) ? id : null;
 }
-
-// The unsubscribe link in every newsletter. It does not expire either.
-const signUnsubscribe = (id: string) => createHmac("sha256", secret()).update(`unsubscribe:${id}`).digest("base64url");
-
-export function unsubscribeToken(signupId: string): string {
-  return `${signupId}.${signUnsubscribe(signupId)}`;
-}
-
-export function readUnsubscribeToken(token: string | null): string | null {
-  if (!token) return null;
-  const parts = token.split(".");
-  if (parts.length !== 2) return null;
-  const [id, signature] = parts;
-  const given = Buffer.from(signature);
-  const expected = Buffer.from(signUnsubscribe(id));
-  return given.length === expected.length && timingSafeEqual(given, expected) ? id : null;
-}
