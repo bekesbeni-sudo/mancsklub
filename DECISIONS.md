@@ -171,3 +171,46 @@
 - The newsletter section of `/admin/levelek`, its sending code and the `/leiratkozas` page are removed. Resend handles unsubscribes for broadcasts (`{{{RESEND_UNSUBSCRIBE_URL}}}`), so our database does not know who unsubscribed there.
 - `newsletterEmailHtml` and `newsletterEmailText` stay, to make the broadcast's HTML from `t.newsletter`. The `unsubscribed_at` column and `newsletter_sends` table from the migration stay in the database, unused.
 
+
+## 2026-11-26: One-click developer login
+
+- On the developer's own computer (`npm run dev`) the owner login page shows "Fejlesztői belépés": one button per owner, no password. Both the buttons and the action refuse to work unless `NODE_ENV` is `development`, so the live site never has them.
+
+## 2026-11-29: Landing page continues the hero's dark glass look
+
+- The owner liked the video hero and the glass design but not the beige sections below it. Everything below the hero is now dark (warm near-black), with glass panels, large type and real content (cost figures, team photos, breed illustrations) instead of mock widgets. The hero itself is unchanged.
+- All texts, the waitlist form and its steps, the pricing tabs and the FAQ are kept. The sign-up form sits on a light sheet inside the dark panel, so its existing styles still apply.
+- The header stays in its white-on-glass look all the way down. The footer has a `dark` variant used only on the landing page.
+- New styles are in `src/styles/landing-x.css` (scoped to `.pw.lx`). Old landing.css rules that targeted the previous markup by section id or `data-rv` and clashed were removed; the even-spacing rule now skips the landing page. Other leftover rules for the old markup are unused but harmless.
+- Same day, owner feedback: the "Miért csináljuk" part (cost figures) is no longer on the site, and only the two mascots (Nózi and Mákos) are used, not the breed stickers. Both removed: pricing, FAQ and the confetti now show Nózi or Mákos.
+- "Mi változik" and "Hogyan működik" are now pinned scroll sections (`ScrollStory.tsx`): the section stays on screen while scrolling, and the step text, a line icon, a small chip and the mascot fade over to the next step. A ring around the icon shows progress; the dots under the text jump to a step. With reduced motion turned on, steps only fade.
+- Pricing redone after owner feedback ("not clear, not clean"): six equal cards (age group, name, one-line summary, three key items, "Ár hamarosan!", "Ez érdekel"). The full list opens per card with "Mi van benne pontosan?". The plan selector, mascot, coverage bars and "Következő" button are gone. On phones the cards scroll sideways. The 01/02 step and plan numbers were also removed as too generic.
+
+## 2026-11-29: Landing package contents follow the partner fee table
+
+- The owner asked to update the package contents on the landing page from the "Rendelői díjtábla" PDF (2026). Fees in the PDF are for clinics only and are not shown.
+- Removed from all packages: parasite allowance and dental allowance (the table has neither). The FAQ question about them is gone and the price note no longer mentions allowances.
+- The table does not split dogs and cats. Cats get the same list except the kennel cough vaccine (a dog disease). Cats get rabies vaccination in their packages too, the same as dogs (owner confirmed 2026-11-29).
+- The three key items on each card now come from `t.landing.plans.*.hl`.
+- The database (`package_items`, from the 2026-11-06 migration) still has the older contents, including the allowances. Not changed yet.
+
+## 2026-11-29: Simpler waitlist form
+
+- Owner asked to rethink the sign-up block. It is now one centred dark glass panel with Nózi and Mákos sitting on its top edge. The light sheet, numbered steps (01 to 04), radio circles and the six boxes repeating "Ár hamarosan!" are gone: pet type and package are rows of pill buttons, the name field sits next to the pet choice, and the email field with the "Feliratkozom" button closes the form.
+- The phone version no longer goes step by step: the form is short enough to show in full. Enter in any field, or the button, sends it. Validation, the saved fields and the confirmation email are unchanged.
+
+## 2026-11-29: Landing, second feedback round on the scroll part
+
+- "Mi is ez?" and "Hogyan működik?" are one pinned section (`ScrollStory` with chapters). The glass circle of "Mi is ez?" stretches into a phone when "Hogyan működik?" starts, so the two parts no longer reuse the same circle.
+- "Mi is ez?" no longer compares before and after with strikethroughs. It lists four things the membership gives: regular care, discounted package price, problems found early, a healthier pet. Cream line icons only, no mascot stickers.
+- "Hogyan működik?" shows three phone screens (choosing a plan, the partner clinic map, the member card). "Tényleg ennyi!" removed. The owner will decide later what replaces the stickers here.
+- The "Várólista nyitva" pill is gone from the waitlist.
+- More motion: plan cards and FAQ items come in one after another, team photos open like a curtain, headings rise as they scroll in (where the browser supports scroll-driven animation). Reduced-motion users get none of it.
+- The background is a little lighter (#1D1712 instead of #120D0A) with a soft warm lift in the middle of the page, so it reads as dark brown rather than black.
+- Fix: reveal animations were switched off for everyone when no animated section was on screen at load (now always the case, because the hero comes first).
+
+## 2026-11-29: Landing, third feedback round
+
+- Scroll story: the step title is now smaller and in the warm accent colour under a short line, so it no longer competes with the big white chapter title.
+- Packages: the four adult packages (Alap, Plusz, Prémium, Prémium Max) are a deck of cards (`PlanDeck.tsx`). On desktop the deck is stacked and fans out into a row under the mouse; on phones it stays stacked and you swipe the top card away (or use the arrows and dots). Kölyök and Senior sit apart below under "Életszakaszra szabva", Kölyök in sage, Senior in caramel.
+- Background: back to the earlier darker brown (#120D0A), the owner liked it better. Instead of fixed glows per section, a soft brand-colour light behind the page (`MoodBackdrop.tsx`) drifts and changes colour as you scroll: caramel for "Mi is ez?", sage for "Hogyan működik?", peach and caramel for pricing, cocoa for the team, deep sage for the FAQ.

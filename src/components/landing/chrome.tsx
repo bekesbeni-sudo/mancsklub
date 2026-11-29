@@ -6,13 +6,14 @@ import "@/styles/landing.css";
 
 // Footer of the landing page (mancsklub-web, 2026-11-12), shared with the partner and privacy pages. The header is LandingHeader.tsx.
 
-export function SiteFooter() {
+// `dark` is for the landing page, which has a dark background below the hero.
+export function SiteFooter({ dark = false }: { dark?: boolean }) {
   const n = t.landing.nav;
   return (
-    <footer style={{ borderTop: "1px solid rgba(46, 31, 22, 0.08)", padding: "34px 24px" }}>
-      <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 18, fontSize: 14.5, color: "#5C4A3A" }}>
+    <footer className={dark ? "lx-foot" : undefined} style={{ borderTop: `1px solid ${dark ? "rgba(255, 255, 255, 0.10)" : "rgba(46, 31, 22, 0.08)"}`, padding: "34px 24px" }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 18, fontSize: 14.5, color: dark ? "rgba(246, 238, 229, 0.72)" : "#5C4A3A" }}>
         <p style={{ margin: 0, display: "flex", alignItems: "center", gap: 14 }}>
-          <img src={site.logo} alt={site.name} style={{ display: "block", height: 26, width: "auto" }} />
+          <img src={dark ? site.logoWhite : site.logo} alt={site.name} style={{ display: "block", height: 26, width: "auto" }} />
           {n.copyright}
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 26px", fontWeight: 600 }}>

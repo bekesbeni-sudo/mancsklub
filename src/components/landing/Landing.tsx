@@ -18,15 +18,14 @@ type Particle = {
 };
 
 const INK = "#2E1F16";
-const art = (name: string) => `/landing/${name}.webp`;
 const PLAN_ORDER: PlanCode[] = ["KOLYOK", "ALAP", "PLUSZ", "PREMIUM", "PREMIUM_MAX", "SENIOR"];
-const PLAN_STYLE: Record<PlanCode, { dog: string; cat: string; avBg: string; glow: string; featured?: boolean; highlights: string[]; meter: number[] }> = {
-  KOLYOK: { dog: "pug", cat: "tux", avBg: "#F8E2D4", glow: "#F2D2BD", highlights: ["Oltássor", "Mikrochip", "Parazitakeret"], meter: [2, 0, 5, 4, 0] },
-  ALAP: { dog: "vizsla", cat: "black-cat", avBg: "#F4EBE2", glow: "#E8D5C1", highlights: ["Éves vizsgálat", "Oltás", "Ápolás"], meter: [1, 0, 3, 0, 2] },
-  PLUSZ: { dog: "yorkie", cat: "wave-cat", avBg: "#C5D4BF", glow: "#C2D7BB", featured: true, highlights: ["Betegvizit", "Labor", "Oltás"], meter: [2, 2, 3, 0, 2] },
-  PREMIUM: { dog: "frenchie", cat: "siamese", avBg: "#F4EBE2", glow: "#E5CEB5", highlights: ["Hasi ultrahang", "Bővített labor", "Parazitakeret"], meter: [3, 4, 3, 4, 4] },
-  PREMIUM_MAX: { dog: "pinscher", cat: "orange-cat", avBg: "#F4EBE2", glow: "#D7C2A9", highlights: ["Évi 3 vizsgálat", "Röntgen", "Fogászati keret"], meter: [5, 5, 3, 4, 5] },
-  SENIOR: { dog: "golden", cat: "persian", avBg: "#E3EBDD", glow: "#CDDFC8", highlights: ["Időskori vizsgálat", "Bővített labor", "Hasi ultrahang"], meter: [4, 4, 3, 0, 3] },
+const PLAN_STYLE: Record<PlanCode, { avBg: string; glow: string; featured?: boolean; meter: number[] }> = {
+  KOLYOK: { avBg: "#F8E2D4", glow: "#F2D2BD", meter: [2, 0, 5, 4, 0] },
+  ALAP: { avBg: "#F4EBE2", glow: "#E8D5C1", meter: [1, 0, 3, 0, 2] },
+  PLUSZ: { avBg: "#C5D4BF", glow: "#C2D7BB", featured: true, meter: [2, 2, 3, 0, 2] },
+  PREMIUM: { avBg: "#F4EBE2", glow: "#E5CEB5", meter: [3, 4, 3, 4, 4] },
+  PREMIUM_MAX: { avBg: "#F4EBE2", glow: "#D7C2A9", meter: [5, 5, 3, 4, 5] },
+  SENIOR: { avBg: "#E3EBDD", glow: "#CDDFC8", meter: [4, 4, 3, 0, 3] },
 };
 const CONFETTI_COLORS = ["#A68563", "#7E9B7A", "#F27B8C", "#CBB197", "#C5D4BF", INK, "#7D572E"];
 const HEADING = { family: "var(--nf-display), var(--nf-body), system-ui, sans-serif", weight: 700, ls: "-0.03em" };
@@ -92,7 +91,6 @@ function useLandingModel() {
   const [clinicSent, setClinicSent] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [stepAuto, setStepAuto] = useState(true);
-  const [formStep, setFormStep] = useState(0);
   const [burst, setBurst] = useState(0);
   const [particles, setParticles] = useState<Particle[]>([]);
   const [seen, setSeen] = useState<Record<string, boolean>>({});
@@ -111,10 +109,6 @@ function useLandingModel() {
   const signupToken = useRef<string | null>(null);
   const fetchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const steps = useRef<{ go: (i: number) => void }>({ go: () => {} });
-  const formStepRef = useRef(formStep);
-  useEffect(() => {
-    formStepRef.current = formStep;
-  }, [formStep]);
 
   // Sections fade in, the figures count up, and the member card animates once in view.
   useEffect(() => {
@@ -159,6 +153,8 @@ function useLandingModel() {
     let gotAny = false;
     const io = new IntersectionObserver(
       (entries) => {
+        // Any report, even "not in view yet", proves the observer works, so the fallback below stays off.
+        gotAny = true;
         const add: Record<string, boolean> = {};
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
@@ -166,7 +162,6 @@ function useLandingModel() {
           io.unobserve(entry.target);
         }
         if (Object.keys(add).length === 0) return;
-        gotAny = true;
         setSeen((current) => ({ ...current, ...add }));
       },
       { threshold: 0.12 },
@@ -285,21 +280,16 @@ function useLandingModel() {
     setBurst((value) => value + 1);
   }
 
-  function focusLater(id: string) {
-    if (!isMobile()) return;
-    setTimeout(() => document.getElementById(id)?.focus({ preventScroll: true }), 340);
-  }
-
   function planTop(): number | null {
-    const tabs = document.querySelector(".pz-tabs");
+    const tabs = document.querySelector(".lx-plist");
     return tabs ? window.scrollY + tabs.getBoundingClientRect().top - headerHeight() - 10 : null;
   }
 
   function showPanel() {
     if (!isMobile()) return;
     setTimeout(() => {
-      const panel = document.querySelector(".pz-panel");
-      const tabs = document.querySelector(".pz-tabs");
+      const panel = document.querySelector(".lx-ppanel");
+      const tabs = document.querySelector(".lx-plist");
       if (!panel || !tabs) return;
       const tabsTop = tabs.getBoundingClientRect().top;
       const panelTop = panel.getBoundingClientRect().top;
@@ -356,13 +346,10 @@ function useLandingModel() {
     const nextCode = PLAN_ORDER[(idx + 1) % PLAN_ORDER.length];
     const num = String(idx + 1).padStart(2, "0");
     return {
+      id: code,
       name: copy.name,
       desc: copy.desc,
       stage: copy.stage,
-      dog: art(style.dog),
-      cat: art(style.cat),
-      dogAlt: copy.dogAlt,
-      catAlt: copy.catAlt,
       avBg: style.avBg,
       items: dog ? copy.dog : copy.cat,
       featured,
@@ -383,8 +370,7 @@ function useLandingModel() {
       select: (event: React.MouseEvent<HTMLElement>) => {
         setPlan(code);
         const el = event.currentTarget;
-        const seg = el.closest(".pz-seg");
-        centerInRow(el, seg && seg.scrollWidth > seg.clientWidth + 4 ? seg : el.closest(".pz-scroll"));
+        centerInRow(el, el.closest(".lx-plist"));
         showPanel();
       },
       species: dog ? l.species.dog : l.species.cat,
@@ -393,14 +379,14 @@ function useLandingModel() {
       cls: plan === code ? "on" : "",
       num,
       sub: copy.sub,
-      hl: style.highlights.map((text, k) => ({ t: text, cls: `h${k + 1}` })),
+      hl: copy.hl.map((text, k) => ({ t: text, cls: `h${k + 1}` })),
       tag: `#MK-${num}`,
       nextLabel: l.next(l.plans[nextCode].name),
       nextName: l.plans[nextCode].name,
       goNext: () => {
         setPlan(nextCode);
-        const tabs = document.querySelectorAll(".pz-tabs .pz-opt");
-        centerInRow(tabs[(idx + 1) % PLAN_ORDER.length], document.querySelector(".pz-seg"));
+        const tabs = document.querySelectorAll(".lx-plist .lx-popt");
+        centerInRow(tabs[(idx + 1) % PLAN_ORDER.length], document.querySelector(".lx-plist"));
         showPanel();
       },
       meters: l.meters.map((label, k) => {
@@ -435,16 +421,7 @@ function useLandingModel() {
       fg: on ? INK : "#7A6656",
       border: "transparent",
       shadow: on ? "0 1px 3px rgba(46,31,22,.16), 0 0 0 1px rgba(46,31,22,.04)" : "none",
-      pick: () => {
-        setPet(on ? "none" : key);
-        if (!on && formStepRef.current === 1) {
-          setTimeout(() => {
-            if (formStepRef.current !== 1) return;
-            setFormStep(2);
-            focusLater("pet-name");
-          }, 320);
-        }
-      },
+      pick: () => setPet(on ? "none" : key),
     };
   });
 
@@ -495,65 +472,24 @@ function useLandingModel() {
     faqs,
     pets,
     petNone: pet === "none",
-    petGrpCls: pet === "none" ? "need" : "",
     petName,
     email,
     err: err !== null,
     errText: err ?? "",
     interestOpts,
-    fs: { d: formStep === 0 ? "on" : "", a: formStep === 1 ? "on" : "", b: formStep === 2 ? "on" : "", c: formStep === 3 ? "on" : "" },
-    fsN: formStep + 1,
-    fsSegs: [0, 1, 2, 3].map((i) => (i <= formStep ? "f" : "")),
-    fsBackCls: formStep === 0 ? "off" : "",
-    fsBack: () => {
-      setFormStep(Math.max(0, formStep - 1));
-      setErr(null);
-    },
-    fsNext: () => setFormStep(3),
-    fsNextLabel: name ? l.nameNext.filled : l.nameNext.empty,
-    nameKey: (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (!blockEnter(event)) return;
-      setFormStep(3);
-      event.currentTarget.blur();
-    },
-    emailKey: (event: React.KeyboardEvent<HTMLInputElement>) => {
-      if (!blockEnter(event)) return;
-      if (isMobile() && formStep === 0) {
-        if (!validEmail(email)) return setErr(l.page.join.hoppaEzAzE);
-        setErr(null);
-        setFormStep(1);
-        event.currentTarget.blur();
-        return;
-      }
-      void doSubmit();
-    },
+    // One short form on every screen size: Enter in a field or the button sends it.
     submit: (event?: React.SyntheticEvent) => {
       event?.preventDefault();
-      if (isMobile() && formStep === 0) {
-        if (!validEmail(email)) return setErr(l.page.join.hoppaEzAzE);
-        setErr(null);
-        setFormStep(1);
-        return;
-      }
       void doSubmit();
     },
-    finalSubmit: (event?: React.SyntheticEvent) => {
-      event?.preventDefault();
-      if (!validEmail(email)) {
-        setErr(l.page.join.hoppaEzAzE);
-        setFormStep(0);
-        return;
-      }
-      void doSubmit();
+    enterSends: (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (blockEnter(event)) void doSubmit();
     },
     onName: (event: React.ChangeEvent<HTMLInputElement>) => setPetName(event.target.value.slice(0, 20)),
     onEmail: (event: React.ChangeEvent<HTMLInputElement>) => {
       setEmail(event.target.value);
       setErr(null);
     },
-    focusName: () => {},
-    focusEmail: () => {},
-    onBlur: () => {},
     sent,
     notSent: !sent,
     successTitle: l.success.title(name),

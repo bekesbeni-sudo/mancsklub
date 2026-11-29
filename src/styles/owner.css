@@ -567,3 +567,8 @@ a.mk-o-event__link:hover .mk-o-event__body { background: rgba(255, 255, 255, 0.0
 .mk-o-upcoming__end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .mk-o-stats__cal { display: flex; align-items: center; gap: 8px; }
 .mk-o-member__valid .mk-o-cal-btn { margin-left: 10px; vertical-align: middle; background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.3); color: #fff !important; }
+
+/* Developer login (local only) */
+.mk-o-dev { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; padding: 16px; border-radius: 22px; border: 1px dashed rgba(227, 169, 126, 0.5); background: rgba(227, 169, 126, 0.08); }
+.mk-o-dev .mk-o-label { color: #f1cfb4; }
+.mk-o-dev .mk-o-btn { justify-content: space-between; min-height: 44px; font-size: 13px; }

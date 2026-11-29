@@ -258,8 +258,6 @@
 .pw .hx-ok{font-size:24px!important}
 .pw .hx-ecg{height:36px!important}
 .pw .hx-row{padding:6px 0!important;font-size:13px!important}
-.pw #mi-ez{padding-top:52px!important}
-.pw #mi-ez [data-rv="cmp"]{margin-top:52px!important}
 .pw .how-head{margin-bottom:22px!important;row-gap:4px!important}}
 @media (min-width:900px){.pw .faq-side{position:sticky;top:110px;align-self:flex-start}}
 @media (max-width:640px){.pw .faq-wrap{gap:20px!important}
@@ -350,31 +348,17 @@
 .pw .join-pics .pose.p2{width:33px!important;margin-left:14px!important}}
 @media (max-width:349px){.pw .join-pics{display:none!important}
 .pw .jp-l h2{margin-top:0!important}}
-@media (max-width:359px){.pw #mi-ez [data-rv="why"] p.h{font-size:33px!important}}
 .pw .pz-opt.on{background:#1A130F!important;border-color:#1A130F!important;box-shadow:0 10px 20px -12px rgba(26,19,15,.6)}
 .pw .pz-head>span{font-size:13px}
 .pw .pz-next{min-height:44px}
 .pw footer .nl{display:inline-block;padding:9px 0}
 .pw footer .soc{width:44px;height:44px}}
-@media (max-width:640px){.pw #mi-ez{padding-top:52px!important;padding-bottom:56px!important}
-.pw #arazas{padding-top:64px!important}
-.pw #hogyan,.pw #gyik{padding-top:44px!important;padding-bottom:64px!important}
-.pw section:has(#rolunk){padding-top:16px!important;padding-bottom:40px!important}
-.pw section:has(.cta-band){padding-top:48px!important;padding-bottom:56px!important}
-.pw [data-rv="why"]{gap:10px!important}
-.pw [data-rv="why"]>div{padding:20px 16px!important;border-radius:22px!important}
-.pw [data-rv="why"] p.h{font-size:40px!important}
-.pw [data-rv="why"]>div p:not(.h){font-size:14px!important;line-height:1.45!important}
+@media (max-width:640px){
 .pw .step{flex-wrap:wrap;row-gap:6px;line-height:1.35}
 .pw .step-hint{order:3;flex-basis:auto;margin-left:36px}
 .pw .pet-grp{display:grid!important;grid-template-columns:1fr;gap:8px!important}
 .pw .pet-opt{width:100%;min-height:46px;font-size:15px}
-.pw [data-rv="team"]{grid-template-columns:1fr!important;gap:12px!important}
-.pw [data-rv="team"]>div{display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto auto;column-gap:16px;align-items:center;text-align:left!important;padding:16px 18px!important;border-radius:22px!important}
-.pw [data-rv="team"]>div>img,.pw [data-rv="team"]>div>[role="img"]{grid-row:1 / 3;width:76px!important;height:76px!important;margin:0!important}
-.pw [data-rv="team"]>div>[role="img"] svg{width:34px;height:34px}
-.pw [data-rv="team"]>div>h3{align-self:end;font-size:20px!important;margin:0 0 2px!important}
-.pw [data-rv="team"]>div>p{align-self:start;font-size:14px!important}}
+}
 .pw .mq-track{display:flex;width:max-content;animation:mqMove 48s linear infinite}
 .pw .mq-set{flex-wrap:nowrap;white-space:nowrap}
 .pw .mq-set>span{margin-right:0}
@@ -695,14 +679,11 @@
 .pw .glass,.pw .cx,.pw .pz-panel,.pw .pz-tabs{background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 12px 36px -12px rgba(30,22,16,.16),inset 0 1px 0 rgba(255,255,255,.85)!important}
 .pw .glass-edge,.pw .cx,.pw .pz-panel,.pw .pz-tabs{border:1px solid rgba(255,255,255,.75)!important}
 .pw .lift.glass:hover{box-shadow:0 20px 44px -14px rgba(30,22,16,.22),inset 0 1px 0 rgba(255,255,255,.9)!important}
-.pw #mi-ez{padding-top:64px!important;padding-bottom:40px!important}
-@media (max-width:760px){.pw #mi-ez{padding-top:44px!important;padding-bottom:24px!important}}
-@media (max-width:760px){.pw #gyik{padding:44px 16px 40px!important}}
 
 /* Even section rhythm (2026-11-17): every section below the hero gets the same top and bottom space. */
-.pw main > section:not(#top){padding-top:var(--sec-y)!important;padding-bottom:var(--sec-y)!important}
+.pw:not(.lx) main > section:not(#top){padding-top:var(--sec-y)!important;padding-bottom:var(--sec-y)!important}
 .pw main{--sec-y:64px}
-@media (max-width:760px){.pw main{--sec-y:44px}.pw main > section:not(#top){padding-left:20px!important;padding-right:20px!important}}
+@media (max-width:760px){.pw main{--sec-y:44px}.pw:not(.lx) main > section:not(#top){padding-left:20px!important;padding-right:20px!important}}
 
 /* Pricing without stickers, in glass (2026-11-17). */
 .pw .pz-species{background:rgba(255,255,255,.5)!important;border:1px solid rgba(255,255,255,.75);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:0 8px 24px -12px rgba(30,22,16,.18),inset 0 1px 0 rgba(255,255,255,.85)}
@@ -726,7 +707,6 @@
   .pw .pz-name{font-size:32px}
   .pw .pz-top{align-items:flex-start}
 }
-.pw #mi-ez [data-rv="cmp"]{margin-top:0!important}
 
 /* Pricing layout (2026-11-17): package list on the left, details on the right, from 900px up. */
 .pw .pz-chev{display:none}

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { ActionForm } from "@/components/portal";
 import { OwnerLoginFrame } from "@/components/owner-shell";
 import { OwnerWordmark } from "@/components/owner-ui";
+import { Suspense } from "react";
 import { t } from "@/messages";
+import { DevLogin } from "./dev-login";
 import { ownerLogin } from "../actions";
 
 export const metadata: Metadata = { title: t.portal.owner.login.title };
@@ -36,6 +38,9 @@ export default function OwnerLoginPage() {
       <p className="mk-o-login__foot" style={{ marginTop: 8 }}>
         <Link href="/belepes" className="mk-o-link">{l.staff}</Link>
       </p>
+      <Suspense fallback={null}>
+        <DevLogin />
+      </Suspense>
     </OwnerLoginFrame>
   );
 }

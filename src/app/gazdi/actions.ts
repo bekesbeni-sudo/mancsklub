@@ -60,6 +60,15 @@ export async function setOwnerPassword(_: ActionState, form: FormData): Promise<
   redirect("/gazdi");
 }
 
+// One-click login on the developer's own computer. Refused everywhere else, so the live site never has it.
+export async function devOwnerLogin(form: FormData) {
+  if (process.env.NODE_ENV !== "development") throw new Error("Not available");
+  const [owner] = await (await getDb()).query<{ id: string }>("select id from owners where id::text = $1", [String(form.get("owner") ?? "")]);
+  if (!owner) redirect("/gazdi/belepes");
+  await startSession({ role: "owner", ownerId: owner.id });
+  redirect("/gazdi");
+}
+
 // An admin looking as an owner goes back to that owner's admin page, still logged in.
 export async function ownerLogout() {
   const owner = await getOwner();
