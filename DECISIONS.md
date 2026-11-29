@@ -269,3 +269,7 @@ On narrow screens (980px and below) the adult packages are no longer a stacked d
 ## 2026-11-29: Finger swipe on the phone package carousel
 
 The phone carousel did not move under a finger: the old stacked deck's `touch-action: pan-y` was still on it and told the browser to allow only vertical finger movement there. On narrow screens it is now `pan-x pan-y`, so the cards swipe sideways while the page still scrolls up and down.
+
+## 2026-11-29: New phone hero video
+
+The phone hero video (`public/landing/hero/hero-phone.mp4`) is now the owner's clip of a dachshund held on someone's lap. The landscape original was cropped to an upright 608x1080 strip that slowly follows the dog, about 1.3 MB. The desktop hero video is unchanged.
