@@ -265,3 +265,7 @@ On narrow screens (980px and below) the adult packages are no longer a stacked d
 - Sign-up form on phones: the pet choice is one row of three equal buttons, the packages one sideways-swipe row, the e-mail and button full width. The video stays below the form.
 - The story step titles, the short line, the progress ring and the dots all use the same brown (`--lx-tan`); before, the titles were a paler beige.
 - "klub" in headings now uses the logo's colour (#B08E6A) instead of a darker brown.
+
+## 2026-11-29: Finger swipe on the phone package carousel
+
+The phone carousel did not move under a finger: the old stacked deck's `touch-action: pan-y` was still on it and told the browser to allow only vertical finger movement there. On narrow screens it is now `pan-x pan-y`, so the cards swipe sideways while the page still scrolls up and down.
