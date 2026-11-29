@@ -273,3 +273,7 @@ The phone carousel did not move under a finger: the old stacked deck's `touch-ac
 ## 2026-11-29: New phone hero video
 
 The phone hero video (`public/landing/hero/hero-phone.mp4`) is now the owner's clip of a dachshund held on someone's lap. The landscape original was cropped to an upright 608x1080 strip that slowly follows the dog, about 1.3 MB. The desktop hero video is unchanged.
+
+## 2026-11-29: Stronger footer social icons
+
+The Instagram, Facebook and TikTok icons in the landing footer looked faint (thin dark outlines on white tiles). They are now dark brown tiles with white icons, slightly larger, turning brown on hover.

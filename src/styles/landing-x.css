@@ -481,3 +481,9 @@
   .pw.lx .lx-faq-list.rv > *{transition:none!important;transform:none!important;clip-path:none!important;opacity:1!important}
 }
 }
+
+/* Footer social icons (2026-11-29): they looked faint as thin outlines on white, so they are dark
+   tiles with white icons, like the page's dark buttons. */
+.pw.lx footer .soc{width:42px;height:42px;border-radius:13px;background:var(--lx-fg);border-color:var(--lx-fg);color:#FFF8F0}
+.pw.lx footer .soc svg{width:19px;height:19px}
+.pw.lx footer .soc:hover{background:var(--lx-tan);border-color:var(--lx-tan);color:#fff}
