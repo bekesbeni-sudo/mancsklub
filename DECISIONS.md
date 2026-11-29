@@ -284,3 +284,7 @@ The Instagram, Facebook and TikTok icons in the landing footer looked faint (thi
 - FAQ: the question list starts level with the "Kérdésed van?" heading instead of the small "GYIK" label above it.
 - Less empty space across the page: smaller section paddings and gaps under headings, on wide screens and phones.
 - Packages: the heading, the description, the dog/cat toggle and the four adult cards with their photos fit one laptop screen (checked at 1440x820), both stacked and fanned out. The cards have flatter photos (2:1) and tighter text spacing. Kölyök and Senior follow right below.
+
+## 2026-11-29: Taller package photos
+
+The adult package card photos were cropped too tight (ears cut off), so they are now 3:2 instead of 2:1. The crop positions of the Alap dog and the Alap, Plusz, Prémium Max and Senior cats moved up so the ears show. The four cards still fit on one screen at 1440x900.
