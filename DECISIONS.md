@@ -235,3 +235,7 @@
 
 - Each package card has a dog photo on top (owner's stock photos, resized to 1100px JPEG in `public/landing/plans`): Kölyök golden retriever puppy, Alap black and white terrier, Plusz smiling red and white dog, Prémium Australian shepherd, Prémium Max border collie, Senior an old dog lying down. Mapping is `DOG_PHOTOS` in `LandingView.tsx`, alt texts are `dogAlt` in `t.landing.plans`.
 - Cat photos come later from the owner; until then the cat cards show no photo.
+
+## 2026-11-29: Video in the waitlist section
+
+The "Csatlakozz a mancsklubhoz" section opens with a wide, rounded video banner (the owner's stock clip of two dogs and a cat on a sofa), with the heading on top of it and the form overlapping its lower edge. The 52 MB 4K original was re-encoded to 1280x720 (about 2.3 MB mp4, 1.2 MB webm) in `public/landing/join`. It plays muted on loop and stays on its still frame for visitors who prefer reduced motion.

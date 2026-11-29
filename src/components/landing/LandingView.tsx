@@ -2,7 +2,7 @@
 // Landing page markup. The video hero is LandingHero.tsx; everything below it continues the hero's
 // dark glass look (redesign 2026-11-29). Styles are the .lx-* rules in landing-x.css, texts live in
 // t.landing.page, state and handlers in Landing.tsx.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { site } from "@/config/site";
 import { t } from "@/messages";
 import { SiteFooter } from "./chrome";
@@ -182,6 +182,28 @@ const SCREENS = [
   </div>,
 ];
 
+// Background video of the waitlist section (2026-11-29, owner's stock clip, re-encoded to 1280x720).
+// Muted and looping; it stays on its still frame for visitors who asked for less motion.
+function JoinVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.pause();
+      return;
+    }
+    el.muted = true;
+    el.play().catch(() => {});
+  }, []);
+  return (
+    <video ref={ref} className="lx-join-vid" poster="/landing/join/join-poster.jpg" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
+      <source src="/landing/join/join.webm" type="video/webm" />
+      <source src="/landing/join/join.mp4" type="video/mp4" />
+    </video>
+  );
+}
+
 // Stock photos on the package cards (2026-11-29). Dogs only for now; cat photos come later, until
 // then the cat cards have no photo. `pos` keeps the face in the crop.
 const DOG_PHOTOS: Record<string, { src: string; pos: string }> = {
@@ -328,18 +350,23 @@ export function LandingView({ v }: { v: LandingModel }) {
           </div>
         </section>
 
-        {/* Waitlist: one short form on dark glass, Nózi and Mákos sitting on its top edge. */}
+        {/* Waitlist: a video banner with the heading, then one short form on glass, Nózi and Mákos sitting on its top edge. */}
         <section className="lx-sec lx-sec-tight" data-mood="join" style={{ position: "relative" }}>
           <span id="feliratkozas" aria-hidden="true" className="lx-anchor" />
           <div className="lx-wrap">
-            <div data-rv="join" className={`rv ${v.rv.join} lx-join`}>
-              <div className="lx-join-head">
-                <h2 className="lx-h2">
-                  {m.join.csatlakozzA} <Brand />
-                  {m.join.hoz}
-                </h2>
-                <p className="lx-lead">{m.join.addMegParAdatod}</p>
+            <div data-rv="join" className={`rv ${v.rv.join} lx-join-x`}>
+              {/* A wide video of dogs and a cat at home, the heading on it, the form overlapping its lower edge. */}
+              <div className="lx-join-media">
+                <JoinVideo />
+                <div className="lx-join-head">
+                  <h2 className="lx-h2">
+                    {m.join.csatlakozzA} <Brand />
+                    {m.join.hoz}
+                  </h2>
+                  <p className="lx-lead">{m.join.addMegParAdatod}</p>
+                </div>
               </div>
+              <div className="lx-join">
 
               <div className="lx-join-box">
                 <div aria-hidden="true" className="lx-join-pets">
@@ -431,6 +458,7 @@ export function LandingView({ v }: { v: LandingModel }) {
                     </button>
                   </div>
                 )}
+              </div>
               </div>
             </div>
           </div>
