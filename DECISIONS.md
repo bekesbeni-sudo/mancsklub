@@ -257,3 +257,11 @@ The drawn Nózi figure in the closing "Nózi már feliratkozott" box is replaced
 ## 2026-11-29: Package carousel on phones
 
 On narrow screens (980px and below) the adult packages are no longer a stacked deck you toss: they form a sideways carousel, like the owner's example from another pet site. One card sits in the middle, the neighbours peek in at the screen edges, it snaps card by card, and below it the dots sit on the left (the current one as a longer bar) with the arrows on the right. The wide-screen deck that fans out on hover is unchanged.
+
+## 2026-11-29: Phone layout, smaller Kölyök and Senior, one accent colour
+
+- Phones: less space between "Felnőtt kedvenceknek" and the package carousel; the carousel can also be dragged with a mouse in a narrow window.
+- Kölyök and Senior are smaller and on the same white as the other packages (the green and beige backgrounds are gone; only the small age label is coloured). On wide screens they are side by side, photo left, text right; on phones a small square photo sits beside the name.
+- Sign-up form on phones: the pet choice is one row of three equal buttons, the packages one sideways-swipe row, the e-mail and button full width. The video stays below the form.
+- The story step titles, the short line, the progress ring and the dots all use the same brown (`--lx-tan`); before, the titles were a paler beige.
+- "klub" in headings now uses the logo's colour (#B08E6A) instead of a darker brown.

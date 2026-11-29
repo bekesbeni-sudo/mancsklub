@@ -14,6 +14,8 @@ export function PlanDeck({ cards, prevLabel, nextLabel }: Props) {
   const [front, setFront] = useState(0);
   const [spread, setSpread] = useState(false);
   const track = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
 
   // The carousel: scroll the chosen card to the middle; the scroll handler then marks it current.
   const show = (i: number) => {
@@ -42,9 +44,34 @@ export function PlanDeck({ cards, prevLabel, nextLabel }: Props) {
     setFront(best);
   };
 
+  // Fingers scroll the carousel natively; a mouse can drag it too, then it settles on the nearest card.
+  const onDown = (e: React.PointerEvent) => {
+    const el = track.current;
+    if (!el || e.pointerType !== "mouse" || !narrow()) return;
+    drag.current = { x: e.clientX, left: el.scrollLeft, moved: false };
+    el.classList.add("dragging");
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    const el = track.current;
+    if (!d || !el) return;
+    if (Math.abs(e.clientX - d.x) > 4) d.moved = true;
+    el.scrollLeft = d.left - (e.clientX - d.x);
+  };
+  const onUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    track.current?.classList.remove("dragging");
+    if (d?.moved) {
+      dragged.current = true; // so the release does not also click a button on the card
+      setTimeout(() => (dragged.current = false), 0);
+      show(front);
+    }
+  };
+
   return (
     <div className="lx-deck-wrap">
-      <div ref={track} className={`lx-deck${spread ? " spread" : ""}`} onClick={() => !narrow() && setSpread(true)} onMouseLeave={() => setSpread(false)} onScroll={onScroll}>
+      <div ref={track} className={`lx-deck${spread ? " spread" : ""}`} onClick={() => !narrow() && setSpread(true)} onMouseLeave={() => setSpread(false)} onScroll={onScroll} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} onClickCapture={(e) => dragged.current && (e.stopPropagation(), e.preventDefault())}>
         {cards.map((c, i) => (
           <div key={c.key} className={`lx-deck-card${i === front ? " front" : ""}`} style={{ "--i": i, "--d": i }}>
             {c.node}

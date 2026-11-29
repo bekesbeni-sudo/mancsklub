@@ -234,6 +234,7 @@ function PlanCard({ plan, tone = "" }: { plan: LandingModel["plans"][number]; to
           <img src={photo.src} alt={plan.isDog ? t.landing.plans[plan.id].dogAlt : t.landing.plans[plan.id].catAlt} style={{ objectPosition: photo.pos }} draggable={false} loading="lazy" />
         </div>
       )}
+      <div className="lx-plan-body">
       <p className="lx-plan-age">{plan.sub}</p>
       <h3>{plan.name}</h3>
       <p className="lx-plan-desc">{plan.desc}</p>
@@ -262,6 +263,7 @@ function PlanCard({ plan, tone = "" }: { plan: LandingModel["plans"][number]; to
         <a href="#feliratkozas" onClick={plan.pick}>
           {m.pricing.ezErdekel} <Arrow size={15} />
         </a>
+      </div>
       </div>
     </article>
   );
