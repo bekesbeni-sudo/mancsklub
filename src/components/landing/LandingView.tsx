@@ -135,6 +135,17 @@ const WHAT_ICONS = [
   <Icon key="heart"><path d="M24 40s-15-8.6-15-19.5C9 14.6 13.2 10 18.6 10c2.6 0 4.4 1.2 5.4 3 1-1.8 2.8-3 5.4-3C34.8 10 39 14.6 39 20.5 39 31.4 24 40 24 40z" /><path d="M15 24h5l2-4 4 8 2-4h5" /></Icon>,
 ];
 
+// A small paw print that pops up beside each "Mi is ez?" icon.
+const Paw = () => (
+  <svg className="lx-paw" viewBox="0 0 32 32" aria-hidden="true">
+    <ellipse cx="16" cy="21" rx="7" ry="6" />
+    <ellipse cx="7.5" cy="13" rx="3" ry="3.8" />
+    <ellipse cx="13" cy="8" rx="3" ry="3.8" />
+    <ellipse cx="19" cy="8" rx="3" ry="3.8" />
+    <ellipse cx="24.5" cy="13" rx="3" ry="3.8" />
+  </svg>
+);
+
 // The three phone screens of "Hogyan működik?".
 const PLAN_NAMES = [m.how.kolyok, m.how.alap, m.how.plusz, m.how.premium, m.how.premiumMax, m.how.senior];
 const SCREENS = [
@@ -171,8 +182,15 @@ const SCREENS = [
         <img src={site.logoWhite} alt="" />
         <span>{m.how.tagkartya}</span>
       </div>
-      <p className="lx-mcard-name">{m.cta.nozi}</p>
-      <p className="lx-mcard-plan">{m.hero.pluszCsomag}</p>
+      <div className="lx-mcard-who">
+        <span className="lx-mcard-av">
+          <img src="/landing/nozi-sit.webp" alt="" />
+        </span>
+        <div>
+          <p className="lx-mcard-name">{m.cta.nozi}</p>
+          <p className="lx-mcard-plan">{m.hero.pluszCsomag}</p>
+        </div>
+      </div>
       <p className="lx-mcard-ok"><i />{m.how.tagsagAktiv}</p>
     </div>
     <svg className="lx-qr" viewBox="0 0 8 8" shapeRendering="crispEdges">
@@ -187,11 +205,12 @@ const TEAM = [
   { img: "team-abel", name: m.team.ilkovitsAbel, alt: m.team.ilkovitsAbelEsNozi },
 ];
 
-function PlanCard({ plan, tone = "" }: { plan: LandingModel["plans"][number]; tone?: string }) {
+function PlanCard({ plan, tone = "", pet }: { plan: LandingModel["plans"][number]; tone?: string; pet?: string }) {
   const [open, setOpen] = useState(false);
   const listId = `plan-${plan.num}`;
   return (
     <article className={`lx-plan ${tone}`}>
+      {pet && <img className={`lx-plan-pet ${pet}`} src={`/landing/${pet}.webp`} alt="" aria-hidden="true" />}
       <p className="lx-plan-age">{plan.sub}</p>
       <h3>{plan.name}</h3>
       <p className="lx-plan-desc">{plan.desc}</p>
@@ -248,7 +267,12 @@ export function LandingView({ v }: { v: LandingModel }) {
             ...m.what.items.map((it, i) => ({
               key: it.t,
               chapter: 0,
-              visual: <span className="lx-stage-ic">{WHAT_ICONS[i]}</span>,
+              visual: (
+                <span className={`lx-stage-ic t${i}`}>
+                  {WHAT_ICONS[i]}
+                  <Paw />
+                </span>
+              ),
               body: (
                 <>
                   <h3 className="lx-story-h">{it.t}</h3>
@@ -293,6 +317,8 @@ export function LandingView({ v }: { v: LandingModel }) {
               </p>
             </div>
             <div data-rv="price" className={`rv ${v.rv.price} lx-deck-rv`}>
+              {/* Nózi sits on top of the deck and perks up when it fans out. */}
+              <img className="lx-deck-pet" src="/landing/nozi-sit.webp" alt="" aria-hidden="true" />
               <PlanDeck
                 prevLabel={m.pricing.elozoCsomag}
                 nextLabel={m.pricing.kovetkezoCsomag}
@@ -309,7 +335,7 @@ export function LandingView({ v }: { v: LandingModel }) {
               {v.plans
                 .filter((p) => p.id === "KOLYOK" || p.id === "SENIOR")
                 .map((p) => (
-                  <PlanCard key={p.id} plan={p} tone={p.id === "KOLYOK" ? "lx-plan-young" : "lx-plan-old"} />
+                  <PlanCard key={p.id} plan={p} tone={p.id === "KOLYOK" ? "lx-plan-young" : "lx-plan-old"} pet={p.id === "KOLYOK" ? "nozi-run-small" : "makos-lie"} />
                 ))}
             </div>
             <p className="lx-fine lx-pnote">{v.priceNote}</p>
@@ -531,7 +557,7 @@ export function LandingView({ v }: { v: LandingModel }) {
       </main>
       {v.fetchA && <Fetch />}
       {v.fetchB && <Fetch />}
-      <SiteFooter dark />
+      <SiteFooter />
     </div>
   );
 }

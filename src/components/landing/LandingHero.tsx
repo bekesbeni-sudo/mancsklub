@@ -13,6 +13,8 @@ export function LandingHero() {
   const h = t.landing.page.hero;
   // Phones get their own upright video. Chosen after load, so each device downloads only its own file.
   const [src, setSrc] = useState<string | null>(null);
+  const [dark, setDark] = useState(true);
+  const stage = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -32,13 +34,22 @@ export function LandingHero() {
       v.defaultMuted = true;
       if (v.paused) v.play().catch(() => {});
     };
+    // The header is see-through with white text over the video, frosted with dark text below it.
+    const onScroll = () => {
+      if (stage.current) setDark(stage.current.getBoundingClientRect().bottom > 90);
+    };
     kick();
     const timers = [setTimeout(kick, 500), setTimeout(kick, 2000)];
     const firstTouch = ["pointerdown", "touchstart", "scroll"] as const;
     firstTouch.forEach((ev) => window.addEventListener(ev, kick, { passive: true, once: true }));
     const onVisible = () => { if (!document.hidden) kick(); };
     document.addEventListener("visibilitychange", onVisible);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       timers.forEach(clearTimeout);
       firstTouch.forEach((ev) => window.removeEventListener(ev, kick));
       document.removeEventListener("visibilitychange", onVisible);
@@ -47,10 +58,9 @@ export function LandingHero() {
 
   return (
     <>
-      {/* The page below the video is dark too, so the header keeps its white-on-glass look all the way down. */}
-      <LandingHeader dark />
+      <LandingHeader dark={dark} />
       <section id="top" className="lh-hero">
-        <div className="lh-stage">
+        <div className="lh-stage" ref={stage}>
           <div className="lh-still" aria-hidden="true" />
           {src && (
             <video key={src} ref={video} className="lh-vid" src={src} poster={src === DESKTOP_VIDEO ? "/landing/hero/hero-poster.jpg" : undefined} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />

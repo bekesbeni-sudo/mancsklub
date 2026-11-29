@@ -214,3 +214,11 @@
 - Scroll story: the step title is now smaller and in the warm accent colour under a short line, so it no longer competes with the big white chapter title.
 - Packages: the four adult packages (Alap, Plusz, Prémium, Prémium Max) are a deck of cards (`PlanDeck.tsx`). On desktop the deck is stacked and fans out into a row under the mouse; on phones it stays stacked and you swipe the top card away (or use the arrows and dots). Kölyök and Senior sit apart below under "Életszakaszra szabva", Kölyök in sage, Senior in caramel.
 - Background: back to the earlier darker brown (#120D0A), the owner liked it better. Instead of fixed glows per section, a soft brand-colour light behind the page (`MoodBackdrop.tsx`) drifts and changes colour as you scroll: caramel for "Mi is ez?", sage for "Hogyan működik?", peach and caramel for pricing, cocoa for the team, deep sage for the FAQ.
+
+## 2026-11-29: Landing made light and more pet-friendly
+
+- Feedback from the team: the dark page did not feel pet-friendly and could put owners off. Below the video the page is now the brand's warm cream (#FBF7F2) with dark cocoa text, white frosted glass cards and pastel colour moods (peach, sage, caramel). The video stays and fades into cream; the header turns light below the video again.
+- The closing photo card keeps the dark look, since it sits on a photo.
+- Nózi and Mákos appear in more places, never in the scroll story's step visuals: Nózi peeks from behind the package deck, Nózi on the Kölyök card, Mákos on the Senior card, Nózi's photo on the member card in the phone screen.
+- "Mi is ez?" icons sit in soft colour bubbles with a small paw print that pops up.
+- The dark version is in git history (commit f671f37) if it is ever wanted back.
