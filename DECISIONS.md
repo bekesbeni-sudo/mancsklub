@@ -239,3 +239,9 @@
 ## 2026-11-29: Video in the waitlist section
 
 The "Csatlakozz a mancsklubhoz" section opens with a wide, rounded video banner (the owner's stock clip of two dogs and a cat on a sofa), with the heading on top of it and the form overlapping its lower edge. The 52 MB 4K original was re-encoded to 1280x720 (about 2.3 MB mp4, 1.2 MB webm) in `public/landing/join`. It plays muted on loop and stays on its still frame for visitors who prefer reduced motion.
+
+## 2026-11-29: Waitlist video beside the form, cat photos on the packages
+
+- The waitlist now shows the video and the form side by side: the video sits on the left, reaches under the glass form and fades out there. On phones the form comes first and the video slides out from under it. Nózi and Mákos are no longer on the form's edge.
+- The video is now the owner's second clip (a dog getting a belly rub), cropped square and encoded at 1080x1080 (about 5.9 MB mp4, 3.6 MB webm), because the first 720p version looked blurry.
+- The cat price cards now have the owner's stock cat photos (`public/landing/plans/cat-*.jpg`), one per package. The long-haired cat sent twice is used once; the ginger cat on a green background is left unused.

@@ -310,17 +310,14 @@
 
 /* Waitlist */
 .pw.lx .lx-join-x{max-width:1200px;margin:0 auto}
-.pw.lx .lx-join-media{position:relative;overflow:hidden;border-radius:40px;aspect-ratio:16/8;min-height:440px;background:#E9E1D6 url(/landing/join/join-poster.jpg) 50% 60%/cover no-repeat;box-shadow:var(--lx-shadow)}
-.pw.lx .lx-join-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
-.pw.lx .lx-join-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(34,24,17,.62) 0%,rgba(34,24,17,.28) 38%,rgba(34,24,17,0) 62%);pointer-events:none}
-.pw.lx .lx-join-head{position:absolute;z-index:1;left:0;right:0;top:56px;padding:0 24px;text-align:center}
-.pw.lx .lx-join-head .lx-h2{color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.25)}
-.pw.lx .lx-join-head .lx-h2 .brand b{color:#EBD5B8}
-.pw.lx .lx-join-head .lx-lead{margin-left:auto;margin-right:auto;color:rgba(255,255,255,.88)}
-.pw.lx .lx-join{position:relative;z-index:2;max-width:860px;margin:-150px auto 0}
+.pw.lx .lx-join-head{text-align:center;margin-bottom:44px}
+.pw.lx .lx-join-head .lx-lead{margin-left:auto;margin-right:auto}
+/* Video left, form right. The video reaches under the glass form and fades out there, so it slides into the box. */
+.pw.lx .lx-join-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:stretch}
+.pw.lx .lx-join-media{position:relative;margin-right:-180px;min-height:560px;border-radius:40px;overflow:hidden;background:#E9E1D6 url(/landing/join/join-poster.jpg) 50% 50%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 55%,rgba(0,0,0,.35) 82%,transparent 100%);mask-image:linear-gradient(90deg,#000 55%,rgba(0,0,0,.35) 82%,transparent 100%)}
+.pw.lx .lx-join-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.pw.lx .lx-join{position:relative;z-index:2;align-self:center;padding:28px 0}
 .pw.lx .lx-join-box{position:relative;padding:40px 40px 34px;border-radius:34px;background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.62));border:1px solid var(--lx-glass-b);box-shadow:0 40px 80px -44px rgba(110,75,48,.5);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}
-.pw.lx .lx-join-pets{position:absolute;right:44px;bottom:calc(100% - 14px);display:flex;align-items:flex-end;gap:10px;pointer-events:none}
-.pw.lx .lx-join-pets img{filter:drop-shadow(0 10px 12px rgba(110,75,48,.3))}
 .pw.lx .lx-form{display:grid;gap:26px}
 .pw.lx .lx-form-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px}
 .pw.lx .lx-label{display:block;margin:0 0 10px;font-size:14px;font-weight:600;color:var(--lx-fg)}
@@ -396,18 +393,17 @@
   .pw.lx .lx-faq{grid-template-columns:1fr;gap:36px}
   .pw.lx .lx-faq-side{position:static}
   .pw.lx .lx-bobe{display:none}
+  .pw.lx .lx-join-row{grid-template-columns:1fr}
+  /* Stacked: the form first, the video slides out from under its bottom edge (the dog's face is low in the clip). */
+  .pw.lx .lx-join-media{order:2;margin:-120px 0 0;min-height:0;height:440px;-webkit-mask-image:linear-gradient(0deg,#000 55%,rgba(0,0,0,.35) 80%,transparent 100%);mask-image:linear-gradient(0deg,#000 55%,rgba(0,0,0,.35) 80%,transparent 100%)}
+  .pw.lx .lx-join{padding:0}
 }
 
 /* Phone */
 @media (max-width:640px){
-  .pw.lx .lx-join-media{aspect-ratio:auto;height:520px;min-height:0;border-radius:28px;background-position:45% 60%}
-  .pw.lx .lx-join-vid{object-position:45% 60%}
-  .pw.lx .lx-join-head{top:36px;padding:0 18px}
-  .pw.lx .lx-join{margin-top:-130px}
+  .pw.lx .lx-join-media{height:380px;margin-top:-100px;border-radius:28px}
+  .pw.lx .lx-join-head{margin-bottom:28px}
   .pw.lx .lx-join-box{padding:28px 18px 22px;border-radius:26px}
-  .pw.lx .lx-join-pets{right:22px;bottom:calc(100% - 10px)}
-  .pw.lx .lx-join-pets .pose{width:70px!important}
-  .pw.lx .lx-join-pets .pose.p2{width:49px!important}
   .pw.lx .lx-form{gap:22px}
   .pw.lx .lx-form-row{grid-template-columns:1fr;gap:22px}
   .pw.lx .lx-chip{min-height:42px;padding:0 15px;font-size:14.5px}

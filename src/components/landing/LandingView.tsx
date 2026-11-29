@@ -182,7 +182,7 @@ const SCREENS = [
   </div>,
 ];
 
-// Background video of the waitlist section (2026-11-29, owner's stock clip, re-encoded to 1280x720).
+// Video of the waitlist section (2026-11-29, owner's stock clip of a belly rub, cropped square and re-encoded to 1080x1080).
 // Muted and looping; it stays on its still frame for visitors who asked for less motion.
 function JoinVideo() {
   const ref = useRef<HTMLVideoElement>(null);
@@ -204,8 +204,7 @@ function JoinVideo() {
   );
 }
 
-// Stock photos on the package cards (2026-11-29). Dogs only for now; cat photos come later, until
-// then the cat cards have no photo. `pos` keeps the face in the crop.
+// Stock photos on the package cards (2026-11-29), one dog and one cat per package. `pos` keeps the face in the crop.
 const DOG_PHOTOS: Record<string, { src: string; pos: string }> = {
   KOLYOK: { src: "/landing/plans/dog-kolyok.jpg", pos: "55% 40%" },
   ALAP: { src: "/landing/plans/dog-alap.jpg", pos: "40% 38%" },
@@ -215,15 +214,24 @@ const DOG_PHOTOS: Record<string, { src: string; pos: string }> = {
   SENIOR: { src: "/landing/plans/dog-senior.jpg", pos: "45% 60%" },
 };
 
+const CAT_PHOTOS: Record<string, { src: string; pos: string }> = {
+  KOLYOK: { src: "/landing/plans/cat-kolyok.jpg", pos: "45% 42%" },
+  ALAP: { src: "/landing/plans/cat-alap.jpg", pos: "60% 52%" },
+  PLUSZ: { src: "/landing/plans/cat-plusz.jpg", pos: "50% 44%" },
+  PREMIUM: { src: "/landing/plans/cat-premium.jpg", pos: "50% 48%" },
+  PREMIUM_MAX: { src: "/landing/plans/cat-premium-max.jpg", pos: "50% 26%" },
+  SENIOR: { src: "/landing/plans/cat-senior.jpg", pos: "50% 38%" },
+};
+
 function PlanCard({ plan, tone = "" }: { plan: LandingModel["plans"][number]; tone?: string }) {
   const [open, setOpen] = useState(false);
   const listId = `plan-${plan.num}`;
-  const photo = plan.isDog ? DOG_PHOTOS[plan.id] : undefined;
+  const photo = (plan.isDog ? DOG_PHOTOS : CAT_PHOTOS)[plan.id];
   return (
     <article className={`lx-plan ${tone}${photo ? " has-ph" : ""}`}>
       {photo && (
         <div className="lx-plan-ph">
-          <img src={photo.src} alt={t.landing.plans[plan.id].dogAlt} style={{ objectPosition: photo.pos }} draggable={false} loading="lazy" />
+          <img src={photo.src} alt={plan.isDog ? t.landing.plans[plan.id].dogAlt : t.landing.plans[plan.id].catAlt} style={{ objectPosition: photo.pos }} draggable={false} loading="lazy" />
         </div>
       )}
       <p className="lx-plan-age">{plan.sub}</p>
@@ -350,36 +358,24 @@ export function LandingView({ v }: { v: LandingModel }) {
           </div>
         </section>
 
-        {/* Waitlist: a video banner with the heading, then one short form on glass, Nózi and Mákos sitting on its top edge. */}
+        {/* Waitlist: the heading, then a video and the form side by side; the video runs under the glass form and fades into it. */}
         <section className="lx-sec lx-sec-tight" data-mood="join" style={{ position: "relative" }}>
           <span id="feliratkozas" aria-hidden="true" className="lx-anchor" />
           <div className="lx-wrap">
             <div data-rv="join" className={`rv ${v.rv.join} lx-join-x`}>
-              {/* A wide video of dogs and a cat at home, the heading on it, the form overlapping its lower edge. */}
+              <div className="lx-join-head">
+                <h2 className="lx-h2">
+                  {m.join.csatlakozzA} <Brand />
+                  {m.join.hoz}
+                </h2>
+                <p className="lx-lead">{m.join.addMegParAdatod}</p>
+              </div>
+              <div className="lx-join-row">
               <div className="lx-join-media">
                 <JoinVideo />
-                <div className="lx-join-head">
-                  <h2 className="lx-h2">
-                    {m.join.csatlakozzA} <Brand />
-                    {m.join.hoz}
-                  </h2>
-                  <p className="lx-lead">{m.join.addMegParAdatod}</p>
-                </div>
               </div>
               <div className="lx-join">
-
               <div className="lx-join-box">
-                <div aria-hidden="true" className="lx-join-pets">
-                  <div className="pose" style={{ width: "92px" }}>
-                    <img className="sit" src="/landing/nozi-sit.webp" alt="" />
-                    <img className="lie" src="/landing/nozi-lie.webp" alt="" />
-                  </div>
-                  <div className="pose p2" style={{ width: "64px" }}>
-                    <img className="sit" src="/landing/makos-sit.webp" alt="" />
-                    <img className="lie" src="/landing/makos-lie.webp" alt="" />
-                  </div>
-                </div>
-
                 {v.notSent && (
                   <form className="lx-form" aria-label={m.join.feliratkozasAVarolistara} onSubmit={v.submit} noValidate>
                     <div className="lx-form-row">
@@ -458,6 +454,7 @@ export function LandingView({ v }: { v: LandingModel }) {
                     </button>
                   </div>
                 )}
+              </div>
               </div>
               </div>
             </div>
