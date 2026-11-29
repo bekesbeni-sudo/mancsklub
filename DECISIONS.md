@@ -249,3 +249,7 @@ The "Csatlakozz a mancsklubhoz" section opens with a wide, rounded video banner 
 ## 2026-11-29: Photo in the FAQ instead of Mákos
 
 The Mákos figure under the FAQ heading is replaced by the owner's stock photo of two dogs and a grey cat on a striped bed (`public/landing/faq-pets.jpg`, cropped so the cut-out background corners don't show). On phones it now shows too, as a wide photo above the questions.
+
+## 2026-11-29: The real Nózi in the closing section
+
+The drawn Nózi figure in the closing "Nózi már feliratkozott" box is replaced by a photo of the real Nózi (`public/landing/nozi-photo.jpg`), framed as a slightly tilted rounded photo. The drawn mascots now remain only in the sign-up confetti and the portals.

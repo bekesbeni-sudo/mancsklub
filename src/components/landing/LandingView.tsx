@@ -502,7 +502,7 @@ export function LandingView({ v }: { v: LandingModel }) {
           <div className="lx-wrap">
             <div data-rv="cta" className={`rv ${v.rv.cta} lx-end`}>
               <div className="lx-end-in">
-                <img className="lx-end-nozi" src="/landing/nozi-sit.webp" alt={m.cta.nozi} />
+                <img className="lx-end-nozi" src="/landing/nozi-photo.jpg" alt={m.cta.nozi} loading="lazy" />
                 <div>
                   <h2 className="lx-h2">
                     {v.ctaTitle}

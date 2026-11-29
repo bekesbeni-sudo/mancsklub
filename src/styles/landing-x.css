@@ -375,7 +375,8 @@
 .pw.lx .lx-end{--lx-fg:#F6EEE5;--lx-mute:rgba(246,238,229,.78);--lx-tan:#D9BE9C;--lx-sage:#AFC7A8;--lx-on:#1A130F;color:var(--lx-fg);box-shadow:var(--lx-shadow)}
 .pw.lx .lx-end>*{position:relative}
 .pw.lx .lx-end-in{display:flex;align-items:flex-end;gap:34px}
-.pw.lx .lx-end-nozi{flex:none;width:150px;height:auto;filter:drop-shadow(0 14px 16px rgba(0,0,0,.5))}
+/* The real Nózi (owner photo, 2026-11-29), in place of the drawn figure. */
+.pw.lx .lx-end-nozi{flex:none;width:170px;aspect-ratio:4/5;height:auto;object-fit:cover;object-position:50% 50%;border-radius:28px;border:3px solid rgba(255,255,255,.85);box-shadow:0 22px 40px -18px rgba(0,0,0,.6);transform:rotate(-4deg)}
 .pw.lx .lx-end .lx-lead{margin-top:14px;color:rgba(255,255,255,.8)}
 .pw.lx .lx-end-btn{margin-top:28px}
 .pw.lx .lx-clinic{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:48px;padding-top:26px;border-top:1px solid rgba(255,255,255,.16)}
@@ -423,7 +424,7 @@
   .pw.lx .lx-end{padding:40px 22px 28px;border-radius:28px;background-position:62% 40%}
   .pw.lx .lx-end::before{background:linear-gradient(0deg,rgba(14,10,8,.92) 0%,rgba(14,10,8,.7) 60%,rgba(14,10,8,.5) 100%)}
   .pw.lx .lx-end-in{flex-direction:column;align-items:flex-start;gap:18px}
-  .pw.lx .lx-end-nozi{width:96px}
+  .pw.lx .lx-end-nozi{width:104px;border-radius:20px}
   .pw.lx .lx-end-btn{width:100%}
   .pw.lx .lx-clinic{margin-top:32px}
   .pw.lx .lx-clinic label{flex-basis:100%;font-size:15px}
