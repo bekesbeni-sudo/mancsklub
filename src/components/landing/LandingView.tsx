@@ -182,11 +182,28 @@ const SCREENS = [
   </div>,
 ];
 
+// Stock photos on the package cards (2026-11-29). Dogs only for now; cat photos come later, until
+// then the cat cards have no photo. `pos` keeps the face in the crop.
+const DOG_PHOTOS: Record<string, { src: string; pos: string }> = {
+  KOLYOK: { src: "/landing/plans/dog-kolyok.jpg", pos: "55% 40%" },
+  ALAP: { src: "/landing/plans/dog-alap.jpg", pos: "40% 38%" },
+  PLUSZ: { src: "/landing/plans/dog-plusz.jpg", pos: "50% 42%" },
+  PREMIUM: { src: "/landing/plans/dog-premium.jpg", pos: "50% 30%" },
+  PREMIUM_MAX: { src: "/landing/plans/dog-premium-max.jpg", pos: "55% 40%" },
+  SENIOR: { src: "/landing/plans/dog-senior.jpg", pos: "45% 60%" },
+};
+
 function PlanCard({ plan, tone = "" }: { plan: LandingModel["plans"][number]; tone?: string }) {
   const [open, setOpen] = useState(false);
   const listId = `plan-${plan.num}`;
+  const photo = plan.isDog ? DOG_PHOTOS[plan.id] : undefined;
   return (
-    <article className={`lx-plan ${tone}`}>
+    <article className={`lx-plan ${tone}${photo ? " has-ph" : ""}`}>
+      {photo && (
+        <div className="lx-plan-ph">
+          <img src={photo.src} alt={t.landing.plans[plan.id].dogAlt} style={{ objectPosition: photo.pos }} draggable={false} loading="lazy" />
+        </div>
+      )}
       <p className="lx-plan-age">{plan.sub}</p>
       <h3>{plan.name}</h3>
       <p className="lx-plan-desc">{plan.desc}</p>

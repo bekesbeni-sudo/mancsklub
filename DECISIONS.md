@@ -230,3 +230,8 @@
 - Background moods: no peach or pink tones. Sand and honey beiges with sage instead; the Senior card is beige too.
 - Nózi and Mákos removed again from the package deck, the Kölyök and Senior cards and the member card.
 - The "Rólunk" section is removed, with its links in the header and footer. The owner will look for stock photos, which will also be used for the packages.
+
+## 2026-11-29: Stock photos on the package cards
+
+- Each package card has a dog photo on top (owner's stock photos, resized to 1100px JPEG in `public/landing/plans`): Kölyök golden retriever puppy, Alap black and white terrier, Plusz smiling red and white dog, Prémium Australian shepherd, Prémium Max border collie, Senior an old dog lying down. Mapping is `DOG_PHOTOS` in `LandingView.tsx`, alt texts are `dogAlt` in `t.landing.plans`.
+- Cat photos come later from the owner; until then the cat cards show no photo.
