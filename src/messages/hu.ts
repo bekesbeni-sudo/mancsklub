@@ -200,6 +200,7 @@ export const hu = {
         kerdesedVan: "Kérdésed van?",
         nemTalalodAValaszt: "Nem találod a választ? Írj nekünk bátran az",
         cimreIgyekszunkMindenLevelre: "címre, igyekszünk minden levélre válaszolni.",
+        fotoAlt: "Két kutya és egy szürke cica együtt pihen egy csíkos fekhelyen",
         bobe: "Böbe",
       },
       cta: {

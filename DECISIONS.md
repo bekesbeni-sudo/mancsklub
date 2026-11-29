@@ -245,3 +245,7 @@ The "Csatlakozz a mancsklubhoz" section opens with a wide, rounded video banner 
 - The waitlist now shows the video and the form side by side: the video sits on the left, reaches under the glass form and fades out there. On phones the form comes first and the video slides out from under it. Nózi and Mákos are no longer on the form's edge.
 - The video is now the owner's second clip (a dog getting a belly rub), cropped square and encoded at 1080x1080 (about 5.9 MB mp4, 3.6 MB webm), because the first 720p version looked blurry.
 - The cat price cards now have the owner's stock cat photos (`public/landing/plans/cat-*.jpg`), one per package. The long-haired cat sent twice is used once; the ginger cat on a green background is left unused.
+
+## 2026-11-29: Photo in the FAQ instead of Mákos
+
+The Mákos figure under the FAQ heading is replaced by the owner's stock photo of two dogs and a grey cat on a striped bed (`public/landing/faq-pets.jpg`, cropped so the cut-out background corners don't show). On phones it now shows too, as a wide photo above the questions.

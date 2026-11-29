@@ -471,7 +471,7 @@ export function LandingView({ v }: { v: LandingModel }) {
                 {m.faq.nemTalalodAValaszt}{" "}
                 <a href={`mailto:${site.contactEmail}`} className="lx-mail">{site.contactEmail}</a> {m.faq.cimreIgyekszunkMindenLevelre}
               </p>
-              <img className="lx-bobe" src="/landing/makos-lie.webp" alt={m.cta.makos} />
+              <img className="lx-bobe" src="/landing/faq-pets.jpg" alt={m.faq.fotoAlt} loading="lazy" />
             </div>
             <div data-rv="faq" className={`rv ${v.rv.faq} lx-faq-list`}>
               {v.faqs.map((f) => (
