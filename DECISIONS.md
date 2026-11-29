@@ -292,3 +292,7 @@ The adult package card photos were cropped too tight (ears cut off), so they are
 ## 2026-11-29: Alap dog photo widened
 
 The Alap dog's head is too tall for the 3:2 card frame (either the ears or the tongue got cut). The photo got 200px of its own grey background added on the left (edge copied and blurred), so the whole head fits with the crop at 50% 45%.
+
+## 2026-11-30: Cat package photos recentred
+
+All cat crops now centre on the whole head. The Plusz cat got 90px of its own dark background on each side, and the Senior cat 400px of its blurred background on top, so their heads fit the card frames (same method as the Alap dog).

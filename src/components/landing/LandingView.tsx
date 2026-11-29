@@ -215,12 +215,12 @@ const DOG_PHOTOS: Record<string, { src: string; pos: string }> = {
 };
 
 const CAT_PHOTOS: Record<string, { src: string; pos: string }> = {
-  KOLYOK: { src: "/landing/plans/cat-kolyok.jpg", pos: "45% 42%" },
-  ALAP: { src: "/landing/plans/cat-alap.jpg", pos: "60% 34%" },
-  PLUSZ: { src: "/landing/plans/cat-plusz.jpg", pos: "50% 24%" },
-  PREMIUM: { src: "/landing/plans/cat-premium.jpg", pos: "50% 48%" },
-  PREMIUM_MAX: { src: "/landing/plans/cat-premium-max.jpg", pos: "50% 12%" },
-  SENIOR: { src: "/landing/plans/cat-senior.jpg", pos: "50% 20%" },
+  KOLYOK: { src: "/landing/plans/cat-kolyok.jpg", pos: "50% 10%" },
+  ALAP: { src: "/landing/plans/cat-alap.jpg", pos: "50% 41%" },
+  PLUSZ: { src: "/landing/plans/cat-plusz.jpg", pos: "50% 20%" },
+  PREMIUM: { src: "/landing/plans/cat-premium.jpg", pos: "50% 40%" },
+  PREMIUM_MAX: { src: "/landing/plans/cat-premium-max.jpg", pos: "50% 0%" },
+  SENIOR: { src: "/landing/plans/cat-senior.jpg", pos: "28% 100%" },
 };
 
 function PlanCard({ plan, tone = "" }: { plan: LandingModel["plans"][number]; tone?: string }) {
