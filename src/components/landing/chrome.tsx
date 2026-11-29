@@ -19,7 +19,6 @@ export function SiteFooter({ dark = false }: { dark?: boolean }) {
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 26px", fontWeight: 600 }}>
           <Link href="/#mi-ez" className="nl">{n.what}</Link>
           <Link href="/#arazas" className="nl">{n.price}</Link>
-          <Link href="/#rolunk" className="nl">{n.about}</Link>
           <Link href="/#gyik" className="nl">{n.faq}</Link>
           <a href={`mailto:${site.contactEmail}`} className="nl">{site.contactEmail}</a>
           <Link href="/partnereknek" className="nl">{t.footer.partners}</Link>

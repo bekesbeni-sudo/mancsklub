@@ -222,3 +222,11 @@
 - Nózi and Mákos appear in more places, never in the scroll story's step visuals: Nózi peeks from behind the package deck, Nózi on the Kölyök card, Mákos on the Senior card, Nózi's photo on the member card in the phone screen.
 - "Mi is ez?" icons sit in soft colour bubbles with a small paw print that pops up.
 - The dark version is in git history (commit f671f37) if it is ever wanted back.
+
+## 2026-11-29: Landing, feedback on the light version
+
+- No fade from the video into the page any more; the video ends on a clean edge.
+- "Mi is ez?" icons are back to plain line icons in the glass circle (no colour bubbles, no paw print). Step titles are a paler beige.
+- Background moods: no peach or pink tones. Sand and honey beiges with sage instead; the Senior card is beige too.
+- Nózi and Mákos removed again from the package deck, the Kölyök and Senior cards and the member card.
+- The "Rólunk" section is removed, with its links in the header and footer. The owner will look for stock photos, which will also be used for the packages.

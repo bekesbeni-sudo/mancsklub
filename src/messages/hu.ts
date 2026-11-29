@@ -15,7 +15,6 @@ export const hu = {
       what: "Mi is ez?",
       how: "Hogyan működik?",
       price: "Árazás",
-      about: "Rólunk",
       faq: "GYIK",
       privacy: "Adatkezelés",
       copyright: "© 2026 · Magyarország",
@@ -75,10 +74,6 @@ export const hu = {
         borgyogyaszat: "Bőrgyógyászat",
         allergiakezeles: "Allergiakezelés",
         apolas: "Ápolás",
-        rolunk: "Rólunk",
-        kikAllnakA: "Kik állnak a",
-        mogott: "mögött?",
-        harmanAlapitottukAMancsklubot: `Hárman alapítottuk a ${site.name}ot, hogy a kedvencek megelőző állatorvosi ellátása kiszámítható és egyszerű legyen.`,
       },
       why: {
         miertCsinaljuk: "Miért csináljuk?",

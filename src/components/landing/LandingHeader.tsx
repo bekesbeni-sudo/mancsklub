@@ -25,7 +25,6 @@ export function LandingHeader({ dark = false, prefix = "" }: Props) {
       <a href={`${prefix}#mi-ez`} onClick={close}>{n.what}</a>
       <a href={`${prefix}#hogyan`} onClick={close}>{n.how}</a>
       <a href={`${prefix}#arazas`} onClick={close}>{n.price}</a>
-      <a href={`${prefix}#rolunk`} onClick={close}>{n.about}</a>
       <a href={`${prefix}#gyik`} onClick={close}>{n.faq}</a>
       <a href={partners} aria-current={path === partners ? "page" : undefined}>{t.footer.partners}</a>
     </>
