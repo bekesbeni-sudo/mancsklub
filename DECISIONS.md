@@ -288,3 +288,7 @@ The Instagram, Facebook and TikTok icons in the landing footer looked faint (thi
 ## 2026-11-29: Taller package photos
 
 The adult package card photos were cropped too tight (ears cut off), so they are now 3:2 instead of 2:1. The crop positions of the Alap dog and the Alap, Plusz, Prémium Max and Senior cats moved up so the ears show. The four cards still fit on one screen at 1440x900.
+
+## 2026-11-29: Alap dog photo widened
+
+The Alap dog's head is too tall for the 3:2 card frame (either the ears or the tongue got cut). The photo got 200px of its own grey background added on the left (edge copied and blurred), so the whole head fits with the crop at 50% 45%.

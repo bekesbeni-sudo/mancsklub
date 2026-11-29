@@ -207,7 +207,7 @@ function JoinVideo() {
 // Stock photos on the package cards (2026-11-29), one dog and one cat per package. `pos` keeps the face in the crop.
 const DOG_PHOTOS: Record<string, { src: string; pos: string }> = {
   KOLYOK: { src: "/landing/plans/dog-kolyok.jpg", pos: "55% 40%" },
-  ALAP: { src: "/landing/plans/dog-alap.jpg", pos: "40% 12%" },
+  ALAP: { src: "/landing/plans/dog-alap.jpg", pos: "50% 45%" },
   PLUSZ: { src: "/landing/plans/dog-plusz.jpg", pos: "50% 42%" },
   PREMIUM: { src: "/landing/plans/dog-premium.jpg", pos: "50% 30%" },
   PREMIUM_MAX: { src: "/landing/plans/dog-premium-max.jpg", pos: "55% 40%" },
