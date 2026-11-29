@@ -278,34 +278,28 @@
 .pw.lx .lx-plan-young:hover{background:linear-gradient(160deg,#D4E2CC,#EDF3E8)}
 .pw.lx .lx-plan-old:hover{background:linear-gradient(160deg,#EADAC4,#F6EEE2)}
 
-/* Narrow screens: the deck stays stacked; swipe or use the arrows. */
+/* Narrow screens: a sideways carousel. One card in the middle, the neighbours peek in at the screen
+   edges, it snaps card by card. The track bleeds to the screen edges; dots left, arrows right below. */
 @media (max-width:980px){
   .pw.lx .lx-tip-mouse{display:none}
   .pw.lx .lx-tip-touch{display:inline}
-  .pw.lx .lx-deck{grid-template-columns:min(calc(100% - 40px),440px);justify-content:center;padding:4px 0 34px;cursor:grab}
-  .pw.lx .lx-deck-card{transform-origin:50% 50%;transform:translateX(calc(var(--d) * 12px - 18px)) translateY(calc(var(--d) * 12px)) scale(calc(1 - var(--d) * .04));transition:transform .55s cubic-bezier(.3,1.2,.5,1)}
-  .pw.lx .lx-deck-card.front{transform:translateX(calc(var(--dx) - 18px)) rotate(var(--rot))}
-  .pw.lx .lx-deck.drag .lx-deck-card.front{transition:none}
-  .pw.lx .lx-deck-card.toss{animation:lx-toss .6s cubic-bezier(.4,0,.2,1)}
-  .pw.lx .lx-deck-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:4px}
-  .pw.lx .lx-deck-nav > button{width:44px;height:44px;border-radius:50%;border:1px solid var(--lx-edge);background:#fff;color:var(--lx-fg);display:grid;place-items:center;cursor:pointer}
-  .pw.lx .lx-deck-dots{display:flex;gap:2px}
-  .pw.lx .lx-deck-dots button{width:22px;height:30px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
-  .pw.lx .lx-deck-dots i{width:7px;height:7px;border-radius:50%;background:rgba(46,31,22,.18);transition:background .3s,transform .3s}
-  .pw.lx .lx-deck-dots .on i{background:var(--lx-tan);transform:scale(1.3)}
+  .pw.lx .lx-deck-wrap{--cw:min(82vw,420px)}
+  .pw.lx .lx-deck{display:flex;gap:14px;align-items:stretch;margin:0 calc(50% - 50vw);padding:6px calc((100vw - var(--cw)) / 2) 30px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:auto}
+  .pw.lx .lx-deck::-webkit-scrollbar{display:none}
+  .pw.lx .lx-deck-card,.pw.lx .lx-deck.spread .lx-deck-card,.pw.lx .lx-deck:focus-within .lx-deck-card{flex:0 0 var(--cw);transform:none;transition:none;scroll-snap-align:center;scroll-snap-stop:always}
+  .pw.lx .lx-deck-card:not(.front) > .lx-plan{filter:none}
+  .pw.lx .lx-deck-nav{display:flex;align-items:center;gap:12px;max-width:var(--cw);margin:0 auto;padding:0 4px}
+  .pw.lx .lx-deck-nav > button{width:50px;height:50px;border-radius:50%;border:1px solid var(--lx-edge);background:#fff;color:var(--lx-fg);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 22px -14px rgba(110,75,48,.45);transition:opacity .2s}
+  .pw.lx .lx-deck-nav > button:disabled{opacity:.4;cursor:default}
+  .pw.lx .lx-deck-dots{display:flex;align-items:center;gap:2px;margin-right:auto}
+  .pw.lx .lx-deck-dots button{height:30px;padding:0 3px;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+  .pw.lx .lx-deck-dots i{display:block;width:8px;height:8px;border-radius:8px;background:rgba(46,31,22,.2);transition:width .3s,background .3s}
+  .pw.lx .lx-deck-dots .on i{width:26px;background:var(--lx-fg)}
   .pw.lx .lx-pgroup-2{margin-top:64px}
 }
 @media (max-width:640px){
   .pw.lx .lx-special{grid-template-columns:1fr}
   .pw.lx .lx-deck-card > .lx-plan{padding:24px 22px 20px}
-}
-@keyframes lx-toss{
-  from{transform:translateX(calc(var(--from) - 18px)) rotate(0);z-index:20}
-  45%{transform:translateX(calc(var(--dir) * 115%)) translateY(-10px) rotate(calc(var(--dir) * 14deg));z-index:20}
-  55%{z-index:0}
-}
-@media (prefers-reduced-motion:reduce){
-  .pw.lx .lx-deck-card{transition:none!important;animation:none!important}
 }
 
 /* Waitlist */

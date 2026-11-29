@@ -253,3 +253,7 @@ The Mákos figure under the FAQ heading is replaced by the owner's stock photo o
 ## 2026-11-29: The real Nózi in the closing section
 
 The drawn Nózi figure in the closing "Nózi már feliratkozott" box is replaced by a photo of the real Nózi (`public/landing/nozi-photo.jpg`), framed as a slightly tilted rounded photo. The drawn mascots now remain only in the sign-up confetti and the portals.
+
+## 2026-11-29: Package carousel on phones
+
+On narrow screens (980px and below) the adult packages are no longer a stacked deck you toss: they form a sideways carousel, like the owner's example from another pet site. One card sits in the middle, the neighbours peek in at the screen edges, it snaps card by card, and below it the dots sit on the left (the current one as a longer bar) with the arrows on the right. The wide-screen deck that fans out on hover is unchanged.
