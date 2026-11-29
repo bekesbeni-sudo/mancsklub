@@ -277,3 +277,10 @@ The phone hero video (`public/landing/hero/hero-phone.mp4`) is now the owner's c
 ## 2026-11-29: Stronger footer social icons
 
 The Instagram, Facebook and TikTok icons in the landing footer looked faint (thin dark outlines on white tiles). They are now dark brown tiles with white icons, slightly larger, turning brown on hover.
+
+## 2026-11-29: Tighter page, packages on one screen
+
+- Menu links land exactly on their section: the landing page no longer keeps a 72px gap above a section it jumps to (the floating header does not need it), so "Mi ez?" no longer shows a strip of the hero video.
+- FAQ: the question list starts level with the "Kérdésed van?" heading instead of the small "GYIK" label above it.
+- Less empty space across the page: smaller section paddings and gaps under headings, on wide screens and phones.
+- Packages: the heading, the description, the dog/cat toggle and the four adult cards with their photos fit one laptop screen (checked at 1440x820), both stacked and fanned out. The cards have flatter photos (2:1) and tighter text spacing. Kölyök and Senior follow right below.
