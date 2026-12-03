@@ -1,7 +1,7 @@
 /* The test checkout (summary, done screen) and the pet photo button on the home page (2026-12-03).
    Colours follow owner-light.css. */
 
-/* The pet photo with a round camera button on its lower right edge. */
+/* The pet photo with a round camera button on its lower right edge (profile page). */
 .mk-o-petphoto { position: relative; display: inline-flex; }
 .mk-o-petphoto__btn {
   position: absolute;
@@ -17,8 +17,6 @@
   box-shadow: 0 0 0 3px #fff;
   cursor: pointer;
 }
-.mk-o-petphoto input:focus-visible + .mk-o-petphoto__btn,
-.mk-o-petphoto:has(input:focus-visible) .mk-o-petphoto__btn { outline: 3px solid #A9642C; outline-offset: 2px; }
 
 /* Summary before the test payment. */
 .mk-o-checkout { display: flex; flex-direction: column; gap: 18px; }
@@ -81,3 +79,12 @@
 @media (prefers-reduced-motion: reduce) {
   .mk-o-done__badge { animation: none; }
 }
+
+/* On the profile page: the photo with its camera button, and a text button beside it. */
+.mk-o-petphoto-edit { display: flex; align-items: center; gap: 18px; padding: 16px; border-radius: 24px; background: #F4F2EF; }
+.mk-o-petphoto-edit .mk-o-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.mk-o-petphoto-edit .mk-o-petphoto__btn { width: 32px; height: 32px; }
+.mk-o-petphoto-edit__text { display: grid; gap: 8px; justify-items: start; min-width: 0; }
+.mk-o-petphoto-edit__text .mk-o-btn { cursor: pointer; }
+.mk-o-petphoto-edit__text .mk-o-small { margin: 0; }
+.mk-o-petphoto-edit:has(input:focus-visible) .mk-o-petphoto-edit__text .mk-o-btn { outline: 3px solid #A9642C; outline-offset: 2px; }

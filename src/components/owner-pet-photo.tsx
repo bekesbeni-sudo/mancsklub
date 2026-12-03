@@ -1,6 +1,7 @@
 "use client";
 
-// The pet's photo on the home page, with a camera button to pick one from the phone (2026-12-03).
+// The pet's photo (2026-12-03). On the profile page it can be changed (editable): a camera button and a
+// text button pick one from the phone. Elsewhere, such as the home page, it only shows the photo.
 // For now the picture stays on this phone only (browser storage, shrunk to 480px): it shows how the
 // feature will work before photos are stored on the server, which needs decisions first.
 import { useId, useState, useSyncExternalStore } from "react";
@@ -40,7 +41,19 @@ async function shrink(file: File): Promise<string> {
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 
-export function PetPhotoPicker({ petId, species, fallback, size }: { petId: string; species: "dog" | "cat"; fallback: string | null; size: number }) {
+export function PetPhotoPicker({
+  petId,
+  species,
+  fallback,
+  size,
+  editable = false,
+}: {
+  petId: string;
+  species: "dog" | "cat";
+  fallback: string | null;
+  size: number;
+  editable?: boolean;
+}) {
   const s = t.portal.owner.petPhoto;
   const inputId = useId();
   const stored = useSyncExternalStore(subscribe, () => readPhoto(petId), () => null);
@@ -65,13 +78,24 @@ export function PetPhotoPicker({ petId, species, fallback, size }: { petId: stri
     }
   };
 
+  const avatar = <PetAvatar species={species} photo={photo ?? fallback} size={size} />;
+  if (!editable) return avatar;
+
   return (
-    <div className="mk-o-petphoto">
-      <PetAvatar species={species} photo={photo ?? fallback} size={size} />
-      <label htmlFor={inputId} className="mk-o-petphoto__btn" title={s.note}>
-        <Icon name="camera" size={18} strokeWidth={2} />
-        <span className="sr-only">{photo ? s.change : s.add}</span>
-      </label>
+    <div className="mk-o-petphoto-edit">
+      <div className="mk-o-petphoto">
+        {avatar}
+        <label htmlFor={inputId} className="mk-o-petphoto__btn" aria-hidden="true">
+          <Icon name="camera" size={18} strokeWidth={2} />
+        </label>
+      </div>
+      <div className="mk-o-petphoto-edit__text">
+        <label htmlFor={inputId} className="mk-o-btn mk-o-btn--glass">
+          <Icon name="camera" size={18} strokeWidth={2} />
+          {photo ? s.change : s.add}
+        </label>
+        <p className="mk-o-small">{s.note}</p>
+      </div>
       <input
         id={inputId}
         className="sr-only"

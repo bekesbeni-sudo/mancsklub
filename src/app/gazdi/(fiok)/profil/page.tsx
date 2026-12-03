@@ -1,7 +1,8 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/owner-icons";
-import { PetSegments, petLine, petQuery, pickPet } from "@/components/owner-ui";
+import { PetPhotoPicker } from "@/components/owner-pet-photo";
+import { PetSegments, petLine, petQuery, pickPet, showSamples } from "@/components/owner-ui";
 import { site } from "@/config/site";
 import { requireOwner } from "@/lib/auth";
 import { getDb } from "@/lib/db";
@@ -77,6 +78,17 @@ export default async function OwnerProfilePage({ searchParams }: PageProps<"/gaz
       </div>
 
       <PetSegments pets={pets} current={pet?.pet_id} base="/gazdi/profil" />
+
+      {pet && (
+        <PetPhotoPicker
+          key={pet.pet_id}
+          petId={pet.pet_id}
+          species={pet.species}
+          fallback={showSamples() ? o.demo.petPhotos[pet.species] : null}
+          size={84}
+          editable
+        />
+      )}
 
       <div className="mk-o-cols">
         <div className="mk-o-col">
