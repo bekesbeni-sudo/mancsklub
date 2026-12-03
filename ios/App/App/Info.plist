@@ -24,6 +24,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>A kamerával fotót készíthetsz a kedvencedről a profiljához.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>A fotótárból kiválaszthatsz egy képet a kedvenced profiljához.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
