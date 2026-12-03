@@ -422,3 +422,10 @@ Benjamin decided that owners will use a real app from the App Store and Google P
 - Migration `20261202000000_owner_signup.sql`: `owners.signup_source` ('admin' or 'app'), `privacy_version` and `privacy_accepted_at`.
 - The loading animation: the paw logo (`site.mark`, cut from the logo) breathes, and paw prints walk under it. It shows while owner pages load, and after signup as "Készül [név] profilja" for under two seconds before the app opens. Still for people who turn motion off. Code: `src/components/owner-loader.tsx`, styles in `src/styles/owner-start.css`.
 - On the iPhone the keyboard does not open by itself on the name question (iOS allows that only after a tap); the owner taps the field.
+
+## 2026-12-03: A test database for preview links
+
+- Preview deployments (for example the `landing-redesign` branch, https://mancsklub-git-landing-redesign-bekes.vercel.app/gazdi) now have their own settings in Vercel, for the Preview environment only: `DATABASE_URL` to a separate Supabase project `mancsklub-teszt`, a separate `SESSION_SECRET`, and `FORMS_OPEN=true`. The live site's settings and database are unchanged.
+- Signups on a preview link go to the test database only. It has the tables and packages from the migrations, but no partner clinics, so the map is empty there.
+- Migrations were applied to it with a one-off script that records them in `preview_migrations` (RLS on, no grants). New migrations must be applied there too before a preview that needs them.
+- Previews stay behind Vercel's login; partners get a shareable link from the Vercel toolbar's Share button.
