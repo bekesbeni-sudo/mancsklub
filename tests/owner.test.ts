@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createMembership, redeem, voidRedemption } from "@/lib/ledger";
 import { openLocalDb } from "@/lib/local-db";
 import { hashPassword } from "@/lib/passwords";
-import { createLoginToken, loginWithPassword, setPasswordWithLink, ownerDiscountVisits, ownerMembership, ownerPets, ownerVisits, partnerClinics } from "@/lib/owner";
+import { createLoginToken, loginWithPassword, setPasswordWithLink, signUpOwner, ownerDiscountVisits, ownerMembership, ownerPets, ownerVisits, partnerClinics } from "@/lib/owner";
 import { enrollMember, recordDiscountVisit } from "@/lib/portal-queries";
 import type { Db } from "@/lib/queries";
 import { decodeSession, encodeSession } from "@/lib/session";
+import { ownerSignupSchema } from "@/lib/validation";
 
 const actor = "teszt";
 let db: Db;
@@ -192,5 +193,41 @@ describe("password login", () => {
     await setPassword("jo-hosszu-jelszo");
     const [row] = await db.query<{ password_hash: string }>("select password_hash from owners where id = $1", [ownerId]);
     expect(row.password_hash).not.toContain("jo-hosszu-jelszo");
+  });
+});
+
+describe("app signup", () => {
+  const answers = { species: "cat", petName: " Cirmi ", fullName: "Uj Gazdi", email: "Uj@Example.hu", password: "jo-hosszu-jelszo", privacy: "on" };
+
+  it("checks the answers", () => {
+    const ok = ownerSignupSchema.safeParse(answers);
+    expect(ok.success && ok.data).toMatchObject({ petName: "Cirmi", email: "uj@example.hu" });
+    expect(ownerSignupSchema.safeParse({ ...answers, password: "rovid" }).success).toBe(false);
+    expect(ownerSignupSchema.safeParse({ ...answers, privacy: "" }).success).toBe(false);
+    expect(ownerSignupSchema.safeParse({ ...answers, species: "both" }).success).toBe(false);
+  });
+
+  it("makes the owner and the first pet, ready to log in", async () => {
+    const id = await signUpOwner(db, {
+      email: "uj@example.hu",
+      fullName: "Uj Gazdi",
+      passwordHash: await hashPassword("jo-hosszu-jelszo"),
+      petName: "Cirmi",
+      species: "cat",
+      privacyVersion: "v1",
+    });
+    expect(typeof id).toBe("string");
+    expect(await loginWithPassword(db, "uj@example.hu", "jo-hosszu-jelszo")).toBe(id);
+    const pets = await ownerPets(db, id as string);
+    expect(pets.map((p) => [p.name, p.species, p.membership_id])).toEqual([["Cirmi", "cat", null]]);
+    const [row] = await db.query<{ signup_source: string; privacy_version: string }>("select signup_source, privacy_version from owners where id = $1", [id]);
+    expect(row).toEqual({ signup_source: "app", privacy_version: "v1" });
+  });
+
+  it("refuses an email that already has an account and changes nothing", async () => {
+    const result = await signUpOwner(db, { email: "gazdi@example.hu", fullName: "Mas", passwordHash: HASH, petName: "X", species: "dog", privacyVersion: "v1" });
+    expect(result).toBe("taken");
+    expect(await loginWithPassword(db, "gazdi@example.hu", "")).toBeNull();
+    expect((await ownerPets(db, ownerId)).map((p) => p.name)).toEqual(["Morzsi"]);
   });
 });

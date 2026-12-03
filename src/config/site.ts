@@ -4,6 +4,8 @@ export const site = {
   logo: "/landing/logo.webp",
   // White version for dark backgrounds, such as the video at the top of the landing page.
   logoWhite: "/landing/logo-white.png",
+  // Just the paw square, for the app's loading screen.
+  mark: "/owner/logo-mark.png",
   wordmark: ["mancs", "klub"],
   domain: "mancsklub.hu",
   contactEmail: "info@mancsklub.hu",

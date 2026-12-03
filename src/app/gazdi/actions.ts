@@ -2,16 +2,20 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
 import type { ActionState } from "@/components/portal";
-import { site } from "@/config/site";
+import { formsOpen, site } from "@/config/site";
 import { endSession, getOwner, setViewAs, startSession } from "@/lib/auth";
+import { isBot } from "@/lib/bot-check";
 import { getDb } from "@/lib/db";
+import { addOwnerClinicInvite, setReminders } from "@/lib/engagement";
 import { sendLoginLink } from "@/lib/email";
-import { createLoginToken, loginWithPassword, setPasswordWithLink } from "@/lib/owner";
+import { createLoginToken, loginWithPassword, setPasswordWithLink, signUpOwner } from "@/lib/owner";
 import { hashPassword } from "@/lib/passwords";
 import { t } from "@/messages";
+import { fieldErrors, ownerSignupSchema } from "@/lib/validation";
 
 // In production the address is fixed, so a forged Host header cannot end up in a login email.
 async function baseUrl(): Promise<string> {
@@ -25,6 +29,7 @@ export async function ownerLogin(_: ActionState, form: FormData): Promise<Action
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   if (!email || !password || password.length > 200) return { error: l.failed };
+  if (await isBot()) return { error: t.forms.blocked };
   const result = await loginWithPassword(await getDb(), email, password);
   if (result === "locked") return { error: l.locked };
   if (!result) return { error: l.failed };
@@ -37,6 +42,7 @@ export async function requestPasswordLink(_: ActionState, form: FormData): Promi
   const l = t.portal.owner.passwordLink;
   const email = z.email().safeParse(String(form.get("email") ?? "").trim().toLowerCase());
   if (!email.success) return { error: l.invalid };
+  if (await isBot()) return { error: t.forms.blocked };
   const token = await createLoginToken(await getDb(), email.data);
   if (token) {
     const url = `${await baseUrl()}/gazdi/belepes/link?token=${token}`;
@@ -60,6 +66,37 @@ export async function setOwnerPassword(_: ActionState, form: FormData): Promise<
   redirect("/gazdi");
 }
 
+export type SignupResult = { ok: true } | { ok: false; message: string; field?: string };
+
+// The app's signup questions. Logs the new owner in; the page then shows the loading screen and opens the app.
+export async function signUp(input: Record<string, string>): Promise<SignupResult> {
+  const s = t.portal.owner.signup;
+  if (!formsOpen()) return { ok: false, message: t.forms.closed };
+  if (await isBot()) return { ok: false, message: t.forms.blocked };
+  const parsed = ownerSignupSchema.safeParse(input);
+  if (!parsed.success) {
+    const [field, message] = Object.entries(fieldErrors(parsed.error))[0] ?? [];
+    return { ok: false, message: message ?? t.forms.failed, field };
+  }
+  const { email, fullName, password, petName, species } = parsed.data;
+  try {
+    const result = await signUpOwner(await getDb(), {
+      email,
+      fullName,
+      passwordHash: await hashPassword(password),
+      petName,
+      species,
+      privacyVersion: site.privacyVersion,
+    });
+    if (result === "taken") return { ok: false, message: s.taken, field: "email" };
+    await startSession({ role: "owner", ownerId: result });
+    return { ok: true };
+  } catch (error) {
+    console.error("Owner signup failed", error);
+    return { ok: false, message: t.forms.failed };
+  }
+}
+
 // One-click login on the developer's own computer. Refused everywhere else, so the live site never has it.
 export async function devOwnerLogin(form: FormData) {
   if (process.env.NODE_ENV !== "development") throw new Error("Not available");
@@ -77,5 +114,34 @@ export async function ownerLogout() {
     redirect(`/admin/gazdik/${owner.id}`);
   }
   await endSession();
-  redirect("/gazdi/belepes");
+  redirect("/gazdi/udv");
+}
+
+// An owner asks us to sign up their own vet. Goes to the admin's list of requested clinics.
+export async function inviteClinic(_: ActionState, form: FormData): Promise<ActionState> {
+  const c = t.portal.owner.clinicInvite;
+  const owner = await getOwner();
+  if (!owner) redirect("/gazdi/belepes");
+  if (owner.viewedBy) return { error: c.viewOnly };
+  const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
+  const town = String(form.get("town") ?? "").trim().replace(/\s+/g, " ") || null;
+  if (!name) return { error: c.required };
+  if (name.length > 80 || (town && town.length > 80)) return { error: c.failed };
+  try {
+    if (!(await addOwnerClinicInvite(await getDb(), owner.id, name, town))) return { error: c.tooMany };
+  } catch (error) {
+    console.error("Clinic invite failed", error);
+    return { error: c.failed };
+  }
+  revalidatePath("/gazdi/rendelok/ajanlas");
+  return { ok: c.sent };
+}
+
+// Reminder emails on or off, from the profile page.
+export async function toggleReminders(form: FormData) {
+  const owner = await getOwner();
+  if (!owner) redirect("/gazdi/belepes");
+  if (owner.viewedBy) return;
+  await setReminders(await getDb(), owner.id, form.get("on") === "1");
+  revalidatePath("/gazdi/profil");
 }

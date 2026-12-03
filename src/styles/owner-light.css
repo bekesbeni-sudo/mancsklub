@@ -1,0 +1,235 @@
+/* Owner app look, part 2 of 2 (2026-12-01, the only look since 2026-12-02): the colours, the home
+   page's sheet and the background video, over the shapes in owner-app.css (it must load after that
+   file). Light because a black app may put pet owners off; modelled on the Capital.com app:
+   - On the home page a soft moving video (blue and green) fills the background; only the strip at the
+     top shows, with the search bar and the profile photo on it, and the page is a white sheet with
+     round top corners laid over it. The other pages are plain white.
+   - Cards on the sheet are flat light grey, with white boxes inside them; dark brown text.
+   - Caramel stays the action colour, sage green still means "available". The feature cards (member
+     card, new record banner, featured perk) are dark brown with an orange light in the corner.
+   - The round menu button is grey; the tile menu opens as white tiles on the same video. */
+
+.mk-o[data-look="vilagos"] {
+  --o-bg: #fff;
+  --o-text: #22180F;
+  --o-muted: #776A5F;
+  --o-line: rgba(60, 38, 20, 0.08);
+  --o-accent: #A9642C;
+  --o-brown: #A9642C;
+  --o-ok: #6BB266;
+  --o-ok-text: #3B8237;
+  --o-ink: #A9642C;
+  --o-cream: #FFF4E8;
+  --o-warn: #C2521B;
+  --o-glass: #F4F2EF;
+  --o-glass-solid: #F4F2EF;
+  --o-glass-line: transparent;
+  --o-pill: rgba(60, 38, 20, 0.07);
+  --o-tan: #fff;
+  --l-grey: #F4F2EF;
+  --l-grey-2: #ECE9E5;
+  --d-surface: #F4F2EF;
+  --d-surface-2: #fff;
+  --d-hover: #EFEDEA;
+  --d-glow: 0 6px 18px rgba(217, 140, 80, 0.35);
+  color-scheme: light;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.mk-o[data-look="vilagos"] ::selection { background: #F2C79C; color: #22180F; }
+
+/* The background video (OwnerBackdrop in owner-backdrop.tsx): a soft blue and green blur
+   that fills the screen. It shows in two places only:
+   - on the home page, as the strip above the white sheet (the sheet is home only, owner's wish);
+   - behind the open tile menu, on every page.
+   Elsewhere the page is plain white. A still picture stands in for people who turn motion off. */
+.mk-o[data-look="vilagos"] .mk-o-bgvideo { position: fixed; z-index: -1; top: 0; left: 0; width: 100vw; height: 100lvh; object-fit: cover; pointer-events: none; visibility: hidden; }
+.mk-o[data-look="vilagos"]:has(> .mk-o-topbar--home) .mk-o-bgvideo { visibility: visible; }
+/* In Safari on iPhone the strip behind the clock takes the page colour: on the home page a green
+   from the video, so it does not show as a white band above it. */
+html:has(.mk-o-topbar--home), html:has(.mk-o-topbar--home) body { background-color: #6CC28F; }
+.mk-o[data-look="vilagos"]:has(.mk-o-tilemenu) .mk-o-bgvideo { visibility: visible; z-index: 49; }
+
+/* The home page: a white sheet laid over the video, round at the top, reaching the bottom */
+.mk-o[data-look="vilagos"] > .mk-o-main { flex: 1; width: 100%; box-sizing: border-box; background: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-topbar--home { padding: max(56px, calc(env(safe-area-inset-top) + 16px)) 20px 22px; }
+.mk-o[data-look="vilagos"] .mk-o-topbar--home + .mk-o-main { padding-top: 28px; border-radius: 32px 32px 0 0; }
+@media (min-width: 960px) {
+  .mk-o[data-look="vilagos"] .mk-o-topbar--home + .mk-o-main { margin-top: 24px; padding-top: 48px; }
+}
+
+/* The top bar: on the home page it sits on the video (white text, a see-through photo button);
+   on the other pages it is on white, with dark text and a grey photo button. */
+.mk-o[data-look="vilagos"] .mk-o-topbar__search { color: #776A5F !important; }
+.mk-o[data-look="vilagos"] .mk-o-topbar__search:hover { color: #22180F !important; }
+.mk-o[data-look="vilagos"] .mk-o-topbar--home .mk-o-topbar__search { color: rgba(255, 255, 255, 0.92) !important; }
+.mk-o[data-look="vilagos"] .mk-o-topbar--home .mk-o-topbar__search:hover { color: #fff !important; }
+
+/* Surfaces: flat grey cards on the white sheet */
+.mk-o[data-look="vilagos"] .mk-o-glass:not(.mk-o-nav) { background: var(--l-grey); border-color: transparent; box-shadow: none; }
+.mk-o[data-look="vilagos"] a.mk-o-glass:hover,
+.mk-o[data-look="vilagos"] a.mk-o-row:hover { background: var(--d-hover); }
+.mk-o[data-look="vilagos"] .mk-o-acc { background: radial-gradient(380px circle at 100% 0%, rgba(240, 150, 80, 0.55), transparent 62%), linear-gradient(160deg, #3A2516, #24170D); border: 1px solid transparent; color: #fff; box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-acc .mk-o-btn--primary { background: #D9A66F; color: #22180F !important; }
+.mk-o[data-look="vilagos"] .mk-o-member .mk-o-wordmark { color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-member .mk-o-wordmark span { color: #F0B47A; }
+.mk-o[data-look="vilagos"] .mk-o-member .mk-o-btn { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); }
+.mk-o[data-look="vilagos"] .mk-o-member--home .mk-o-member__qr { box-shadow: none; }
+
+/* Type */
+.mk-o[data-look="vilagos"] .mk-o-wordmark { color: #22180F; }
+.mk-o[data-look="vilagos"] .mk-o-wordmark span { color: #C17A3C; }
+
+/* Buttons */
+.mk-o[data-look="vilagos"] .mk-o-btn--primary { color: #22180F !important; box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-btn--primary:hover { background: #E3B07B; box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-btn--glass { background: #fff; border: 1px solid rgba(60, 38, 20, 0.12); color: #22180F !important; }
+.mk-o[data-look="vilagos"] .mk-o-btn--glass:hover { background: #FAF8F6; }
+.mk-o[data-look="vilagos"] .mk-o-icon-btn { color: #22180F !important; }
+
+/* Chips and small parts */
+.mk-o[data-look="vilagos"] .mk-o-chip { background: rgba(60, 38, 20, 0.07); color: #22180F; }
+.mk-o[data-look="vilagos"] .mk-o-chip--tan { background: rgba(217, 140, 80, 0.16); color: #8A4E1F; }
+.mk-o[data-look="vilagos"] .mk-o-chip--ok { background: rgba(107, 178, 102, 0.16); }
+.mk-o[data-look="vilagos"] .mk-o-chip--warn { background: rgba(194, 82, 27, 0.1); }
+.mk-o[data-look="vilagos"] :is(.mk-o-seg > [aria-current="true"], .mk-o-seg > [aria-pressed="true"], .mk-o-pet-pill[aria-current="true"]) { background: #22180F; color: #fff !important; }
+.mk-o[data-look="vilagos"] .mk-o-tile { background: #fff; color: #6B4A2E; }
+.mk-o[data-look="vilagos"] .mk-o-avatar { background: var(--l-grey); color: #A9642C; }
+.mk-o[data-look="vilagos"] :is(.mk-o-fact, .mk-o-none) { background: var(--l-grey); }
+.mk-o[data-look="vilagos"] .mk-o-note { background: #FFF1E3; border-color: rgba(217, 140, 80, 0.35); color: #7A4519; }
+.mk-o[data-look="vilagos"] .mk-o-cal { background: #fff; color: #22180F; }
+.mk-o[data-look="vilagos"] .mk-o-cal-btn { background: #fff; color: #22180F !important; }
+.mk-o[data-look="vilagos"] .mk-o-cal-btn:hover { background: #FAF8F6; }
+.mk-o[data-look="vilagos"] .mk-o-dot { background: var(--l-grey); }
+.mk-o[data-look="vilagos"] .mk-o-event::before { background: rgba(60, 38, 20, 0.1); }
+.mk-o[data-look="vilagos"] .mk-o-event__new { color: #22180F; }
+.mk-o[data-look="vilagos"] .mk-o-file { background: rgba(194, 82, 27, 0.08); }
+.mk-o[data-look="vilagos"] .mk-o-switch { background: rgba(60, 38, 20, 0.18); }
+.mk-o[data-look="vilagos"] .mk-o-bar { background: rgba(60, 38, 20, 0.08); }
+.mk-o[data-look="vilagos"] :is(.mk-o-refer__code, .mk-o-invite-clinic, .mk-o-dev) { background: #FFF6EC; border-color: rgba(217, 140, 80, 0.35); }
+.mk-o[data-look="vilagos"] .mk-o-code { background: #fff; border-color: rgba(107, 178, 102, 0.3); }
+.mk-o[data-look="vilagos"] .mk-o-logo { background: #fff; box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-feature__value { color: #F0B47A; }
+
+/* Clinics: a normal, slightly warm map; grey search */
+.mk-o[data-look="vilagos"] :is(.mk-o-map, .mk-o-minimap) { background: #EFE7DC; }
+.mk-o[data-look="vilagos"] :is(.mk-o-map, .mk-o-minimap) .leaflet-tile-pane { filter: saturate(0.7) sepia(0.12) brightness(1.02); }
+.mk-o[data-look="vilagos"] .mk-o-map .leaflet-control-zoom a { background: #fff; color: #22180F; border-color: rgba(60, 38, 20, 0.12); }
+.mk-o[data-look="vilagos"] :is(.mk-o-sheet, .mk-o-choice) { background: #fff; border-color: rgba(60, 38, 20, 0.07); }
+.mk-o[data-look="vilagos"] :is(.mk-o-search label, .mk-o-locate) { background: var(--l-grey); border-color: transparent; box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-search input { color: #22180F; }
+.mk-o[data-look="vilagos"] .mk-o-sheet__grip { background: rgba(60, 38, 20, 0.2); }
+.mk-o[data-look="vilagos"] .mk-o-clinic.is-on { background: #FFF1E3; }
+.mk-o[data-look="vilagos"] :is(.mk-o-clinic__ic, .mk-o-pin.is-on) { color: #22180F; }
+.mk-o[data-look="vilagos"] .mk-o-pin { background: #fff; border-color: #C17A3C; color: #A9642C; box-shadow: 0 4px 12px rgba(120, 72, 30, 0.25); }
+.mk-o[data-look="vilagos"] .mk-o-pin.is-on { border-color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-mapcard__bar.mk-o-glass { background: rgba(255, 255, 255, 0.95); }
+.mk-o[data-look="vilagos"] .mk-o-mapbox { border-color: transparent; }
+/* Clinic cards: the discount box soft green, the place or distance box white */
+.mk-o[data-look="vilagos"] .mk-o-ccard__stats > div:has(dd.is-ok) { background: #E6F2E3; }
+.mk-o[data-look="vilagos"] .mk-o-ccard.is-on { border-color: #C17A3C !important; box-shadow: 0 0 0 3px rgba(217, 140, 80, 0.18); }
+
+/* Member card and packages */
+.mk-o[data-look="vilagos"] .mk-o-qrcard { background: var(--l-grey); color: #22180F; box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-plan { border-color: transparent; background: var(--l-grey); color: #22180F; }
+.mk-o[data-look="vilagos"] .mk-o-plan[aria-pressed="true"] { background: #FFF6EC; }
+.mk-o[data-look="vilagos"] .mk-o-plan__radio { border-color: rgba(60, 38, 20, 0.3); }
+.mk-o[data-look="vilagos"] .mk-o-plan[aria-pressed="true"] .mk-o-plan__radio { color: #22180F; }
+
+/* Home */
+.mk-o[data-look="vilagos"] .mk-o-bal__dec { color: rgba(34, 24, 15, 0.36); }
+.mk-o[data-look="vilagos"] .mk-o-meter > span { background: rgba(60, 38, 20, 0.1); }
+.mk-o[data-look="vilagos"] .mk-o-meter > span.is-left { box-shadow: none; }
+
+/* Tab bar on a phone: the fade goes to white, the current tab dark brown */
+@media (max-width: 959px) {
+  /* A short, soft fade under the tab bar, so the page does not wash out above it. */
+  .mk-o[data-look="vilagos"] .mk-o-nav::before { height: calc(var(--o-nav-bottom) + var(--o-nav-h) + 32px); background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.9) 50%, #fff); }
+  .mk-o[data-look="vilagos"] .mk-o-nav a { color: rgba(34, 24, 15, 0.5); }
+  .mk-o[data-look="vilagos"] .mk-o-nav a.is-lit { color: #22180F; }
+}
+/* The round menu button: plain grey */
+.mk-o[data-look="vilagos"] .mk-o-menu-btn { background: var(--l-grey-2); border-color: transparent; color: #22180F; box-shadow: none; }
+
+/* The tile menu: white tiles on the background video; the member card tile warm, the clinic search
+   tile blue and the health folder tile green, each as a soft tint with a coloured icon. */
+.mk-o[data-look="vilagos"] .mk-o-tilemenu { background: rgba(20, 40, 50, 0.12); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile { border: 0; background: rgba(255, 255, 255, 0.94); color: #22180F !important; box-shadow: 0 10px 30px rgba(20, 40, 60, 0.12); }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile:hover { background: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__sub { color: #776A5F; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__ic { background: var(--l-grey); color: #6B4A2E; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-card { border: 0; background: linear-gradient(160deg, #FFF3E6, #FFFFFF 70%); }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-card .mk-o-tilemenu__ic { background: #D9A66F; color: #22180F; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-card .mk-o-tilemenu__sub { color: #8A4E1F; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-blue { border: 0; background: linear-gradient(160deg, #E6F0FC, #FFFFFF 75%); }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-blue .mk-o-tilemenu__ic { background: #4F8FDB; color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-sage { border: 0; background: linear-gradient(160deg, #E8F4E6, #FFFFFF 75%); }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-sage .mk-o-tilemenu__ic { background: #5FA85A; color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-menu-btn--close { background: #fff; color: #22180F; }
+
+/* Computer: a light grey sidebar, so it stands apart from the white pages */
+@media (min-width: 960px) {
+  .mk-o[data-look="vilagos"] .mk-o-nav.mk-o-glass { background: var(--l-grey); border-color: transparent; box-shadow: none; }
+  .mk-o[data-look="vilagos"] .mk-o-nav a { color: rgba(34, 24, 15, 0.6); }
+  .mk-o[data-look="vilagos"] .mk-o-nav a:hover { color: #22180F; }
+  .mk-o[data-look="vilagos"] .mk-o-nav a[aria-current="page"] { background: #fff; color: #22180F; }
+}
+
+
+/* Account screen, chips, banner, perks, health */
+.mk-o[data-look="vilagos"] .mk-o-acct__avatar { background: var(--l-grey); color: #6B4A2E; }
+.mk-o[data-look="vilagos"] .mk-o-acct__tile svg,
+.mk-o[data-look="vilagos"] .mk-o-menurow > svg { color: #8A6A4E; }
+.mk-o[data-look="vilagos"] .mk-o-chipseg__btn[aria-pressed="true"] { background: #22180F; color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-chipseg__n { background: rgba(60, 38, 20, 0.08); color: inherit; }
+.mk-o[data-look="vilagos"] .mk-o-chipseg__btn[aria-pressed="true"] .mk-o-chipseg__n { background: rgba(255, 255, 255, 0.18); }
+.mk-o[data-look="vilagos"] .mk-o-banner__ic { color: #22180F; }
+.mk-o[data-look="vilagos"] :is(.mk-o-refer, .mk-o-invite) .mk-o-tile { background: #fff; color: #A9642C; }
+.mk-o[data-look="vilagos"] .mk-o-how__n { background: #fff; color: #A9642C; }
+.mk-o[data-look="vilagos"] .mk-o-offer__value { color: #22180F; }
+
+/* Behind the iPhone's clock: a frosted strip, so the page scrolling under it stays out of the way
+   of the time and battery (in the phone app and in Safari). Zero high on screens without a notch. */
+.mk-o[data-look="vilagos"]::before { content: ""; display: block; position: fixed; z-index: 40; top: 0; left: 0; right: auto; width: 100%; height: env(safe-area-inset-top); border-radius: 0; filter: none; opacity: 1; pointer-events: none; background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+/* On the home page the video runs straight up behind the clock, with no strip. */
+.mk-o[data-look="vilagos"]:has(> .mk-o-topbar--home)::before { display: none; }
+
+/* Home: the pet at the top of the sheet, then this year's allowance as one grey card. */
+.mk-o-hero { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.mk-o-hero__pet { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.mk-o-hero__pet .mk-o-avatar { flex: none; background-color: var(--l-grey); box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--l-grey-2), 0 14px 30px -12px rgba(60, 38, 20, 0.35); }
+.mk-o-hero__pet .mk-o-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.mk-o-hero__text { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.mk-o-hero__name { margin: 0; font: 800 34px/1.05 var(--o-display); letter-spacing: -0.035em; color: var(--o-text); }
+.mk-o-hero__line { margin: 0; font-size: 15px; line-height: 1.35; color: var(--o-muted); }
+.mk-o-hero__state { margin: 2px 0 0; font-size: 14px; font-weight: 600; color: var(--o-accent); }
+/* The pet's name opens the pet switch when there is more than one pet: a small arrow by the name. */
+.mk-o-hero__switch { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
+.mk-o-hero__chev { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--l-grey); color: var(--o-text); transform: translateY(2px); }
+.mk-o-hero__chev svg { transform: rotate(90deg); }
+
+/* The pet switch sheet, sliding up from the bottom over a dimmed page. */
+.mk-o-petsheet { position: fixed; inset: 0; z-index: 60; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(20, 14, 8, 0.38); animation: mk-fade 0.2s ease both; }
+.mk-o-petsheet__panel { display: flex; flex-direction: column; gap: 12px; padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: #F7F5F2; animation: mk-sheet-up 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.mk-o-petsheet__grip { align-self: center; width: 36px; height: 5px; border-radius: 999px; background: rgba(34, 24, 15, 0.18); }
+.mk-o-petsheet__head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+.mk-o-petsheet__head h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--o-text); }
+.mk-o-petsheet__close { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -8px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--o-text); cursor: pointer; }
+.mk-o-petsheet__list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mk-o-petsheet__row { display: flex; align-items: center; gap: 16px; padding: 14px 18px 14px 14px; border-radius: 22px; background: #fff; color: var(--o-text) !important; text-decoration: none; }
+.mk-o-petsheet__name { flex: 1; font-size: 18px; font-weight: 700; }
+.mk-o-petsheet__radio { width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid rgba(34, 24, 15, 0.25); }
+.mk-o-petsheet__radio.is-on { border: 7px solid #22180F; }
+@keyframes mk-sheet-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .mk-o-petsheet, .mk-o-petsheet__panel { animation: none; } }
+
+.mk-o-tallycard { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 24px; background: var(--l-grey); }
+.mk-o-tallycard__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.mk-o-tallycard__label { margin: 0; font-size: 17px; font-weight: 700; color: var(--o-text); }
+.mk-o-tallycard__num { margin: 0; font: 800 34px/1 var(--o-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--o-text); }
+.mk-o-tallycard__num .mk-o-tally__n { font: inherit; letter-spacing: inherit; }
+.mk-o-tallycard__of { color: rgba(34, 24, 15, 0.36); }
+.mk-o-tallycard__sub { margin: 0; font-size: 14px; font-weight: 600; color: var(--o-ok-text); }
+.mk-o-tallycard .mk-o-meter { margin-top: 8px; }
+.mk-o[data-look="vilagos"] .mk-o-tallycard .mk-o-meter > span:not(.is-left) { background: rgba(60, 38, 20, 0.1); }

@@ -43,10 +43,18 @@ export async function getSignup(db: Db, id: string): Promise<SignupRow | null> {
   return row ?? null;
 }
 
+// Also carries the invite over: the new member's owner remembers who invited them, unless it is themselves.
 export async function markSignupConverted(db: Db, signupId: string, membershipId: string): Promise<void> {
-  await db.query(
-    "update waitlist_signups set converted_membership_id = $2 where id::text = $1 and converted_membership_id is null",
+  const [signup] = await db.query<{ referred_by_owner_id: string | null }>(
+    "update waitlist_signups set converted_membership_id = $2 where id::text = $1 and converted_membership_id is null returning referred_by_owner_id",
     [signupId, membershipId],
+  );
+  if (!signup?.referred_by_owner_id) return;
+  await db.query(
+    `update owners o set referred_by_owner_id = $2
+     from memberships m join pets p on p.id = m.pet_id
+     where m.id = $1 and o.id = p.owner_id and o.referred_by_owner_id is null and o.id <> $2`,
+    [membershipId, signup.referred_by_owner_id],
   );
 }
 

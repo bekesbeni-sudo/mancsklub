@@ -8,10 +8,15 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "build:check": "NEXT_DIST_DIR=.next-check next build"
+    "build:check": "NEXT_DIST_DIR=.next-check next build",
+    "app:ios:dev": "MK_APP_URL=http://localhost:3001/gazdi cap sync ios && cap open ios",
+    "app:ios": "cap sync ios && cap open ios"
   },
   "dependencies": {
+    "@capacitor/core": "^8.3.7",
+    "@capacitor/ios": "^8.3.7",
     "@vercel/analytics": "^2.0.1",
+    "botid": "^1.5.14",
     "leaflet": "^1.9.4",
     "next": "16.4.5",
     "postgres": "^3.4.9",
@@ -21,6 +26,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.3.7",
     "@electric-sql/pglite": "^0.5.15",
     "@tailwindcss/turbopack": "^4",
     "@types/leaflet": "^1.9.22",

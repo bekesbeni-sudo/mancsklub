@@ -75,12 +75,13 @@ export async function addWaitlistSignup(
   input: WaitlistInput,
   privacyVersion: string,
 ): Promise<{ created: boolean; id: string | null }> {
+  // An invite code that matches no owner is ignored.
   const rows = await db.query<{ id: string }>(
-    `insert into waitlist_signups (email, species, pet_name, package_code, privacy_version)
-     values ($1, $2, $3, $4, $5)
+    `insert into waitlist_signups (email, species, pet_name, package_code, privacy_version, referred_by_owner_id)
+     values ($1, $2, $3, $4, $5, (select id from owners where referral_code = $6 and email <> $1))
      on conflict (email) do nothing
      returning id`,
-    [input.email, input.species, input.petName, input.packageCode, privacyVersion],
+    [input.email, input.species, input.petName, input.packageCode, privacyVersion, input.referralCode ?? null],
   );
   return { created: rows.length > 0, id: rows[0]?.id ?? null };
 }

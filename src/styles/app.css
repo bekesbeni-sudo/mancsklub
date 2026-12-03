@@ -46,6 +46,9 @@
 .mk-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mk-empty { margin: 0; color: var(--ink-soft); }
 .mk-muted { color: var(--ink-soft); font-size: 13.5px; }
+.mk-dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 0; }
+.mk-dl dt { color: var(--ink-soft); }
+.mk-dl dd { margin: 0; font-weight: 600; }
 .mk-inline { color: var(--cocoa); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 .mk-form { display: grid; gap: var(--space-4); }

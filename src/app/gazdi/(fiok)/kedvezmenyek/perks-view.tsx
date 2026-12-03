@@ -46,23 +46,12 @@ export function PerksView() {
 
   return (
     <>
-      <ol className="mk-o-how mk-o-glass" aria-label={p.how}>
-        {p.steps.map((step, i) => (
-          <li key={step}><span className="mk-o-how__n">{i + 1}</span>{step}</li>
-        ))}
-      </ol>
-
-      <div className="mk-o-filters" role="group" aria-label={p.categories}>
+      {/* Plain text until chosen, then a soft pill; the number says how many offers each holds */}
+      <div className="mk-o-chipseg" role="group" aria-label={p.categories}>
         {d.perkCategories.map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={name === category}
-            onClick={() => setCategory(name)}
-            className={`mk-o-btn ${name === category ? "mk-o-btn--primary" : "mk-o-btn--glass"}`}
-          >
+          <button key={name} type="button" aria-pressed={name === category} onClick={() => setCategory(name)} className="mk-o-chipseg__btn">
             {name}
-            <span className="mk-o-count">{count(name)}</span>
+            <span className="mk-o-chipseg__n">{count(name)}</span>
           </button>
         ))}
       </div>
@@ -87,18 +76,20 @@ export function PerksView() {
             const shown = open === perk.id;
             return (
               <li key={perk.id} className="mk-o-offer mk-o-glass">
+                {/* Logo, partner and a short discount ("-15%") on one line; a worded deal goes below */}
                 <div className="mk-o-offer__top">
                   <Logo perk={perk} />
                   <span className="mk-o-offer__partner">
                     <b>{perk.partner}</b>
-                    <span>{perk.category} · {p.where[perk.where]}</span>
+                    <span>{perk.category}, {p.where[perk.where].toLowerCase()}</span>
                   </span>
+                  {perk.value.length <= 6 && <span className="mk-o-offer__value">{perk.value}</span>}
                 </div>
                 <div className="mk-o-offer__deal">
-                  <span className={`mk-o-offer__value${perk.value.length > 6 ? " is-long" : ""}`}>{perk.value}</span>
+                  {perk.value.length > 6 && <span className="mk-o-offer__value is-long">{perk.value}</span>}
                   <span className="mk-o-offer__title">{perk.title}</span>
+                  {perk.valid && <span className="mk-o-small">{p.validUntil(perk.valid)}</span>}
                 </div>
-                {perk.valid && <span className="mk-o-small">{p.validUntil(perk.valid)}</span>}
                 {perk.action === "soon" ? (
                   <span className="mk-o-btn mk-o-btn--glass mk-o-btn--block" aria-disabled="true">{t.portal.owner.soon}</span>
                 ) : shown && perk.code ? (
@@ -122,15 +113,24 @@ export function PerksView() {
         category !== clinics && <p className="mk-o-empty mk-o-glass">{p.none}</p>
       )}
 
+      <section className="mk-o-howbox">
+        <h2 className="mk-o-sectitle">{p.how}</h2>
+        <ol className="mk-o-how mk-o-glass">
+          {p.steps.map((step, i) => (
+            <li key={step}><span className="mk-o-how__n">{i + 1}</span>{step}</li>
+          ))}
+        </ol>
+      </section>
+
       {all && (
-        <section className="mk-o-invite mk-o-glass">
-          <span className="mk-o-tile"><Icon name="gift" size={22} /></span>
+        <Link href="/gazdi/profil" className="mk-o-invite mk-o-glass">
+          <span className="mk-o-tile"><Icon name="gift" size={20} /></span>
           <span className="mk-o-row__text">
             <span className="mk-o-row__title">{d.invite.title}</span>
             <span className="mk-o-row__sub">{d.invite.text}</span>
           </span>
-          <span className="mk-o-btn mk-o-btn--glass" aria-disabled="true">{p.invite} · {t.portal.owner.soon}</span>
-        </section>
+          <Icon name="chevron" size={18} />
+        </Link>
       )}
     </>
   );

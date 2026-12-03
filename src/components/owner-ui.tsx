@@ -63,26 +63,6 @@ export function OwnerWordmark() {
 
 // The pet's own photo. Owners cannot upload one yet, so for now it is an empty frame with a "coming soon" button.
 // When uploads (or generated stickers) arrive, pass the picture's address as photo.
-export function PetPhoto({ name, species, photo }: { name: string; species: "dog" | "cat"; photo?: string | null }) {
-  const h = t.portal.owner.home;
-  return (
-    <figure className={`mk-o-photo mk-o-photo--${species}`}>
-      {photo ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo} alt={h.photo(name)} />
-      ) : (
-        <span className="mk-o-photo__empty">
-          <Icon name="paw" size={52} strokeWidth={1.4} />
-          <span>{h.photoEmpty(name)}</span>
-        </span>
-      )}
-      <span className="mk-o-photo__add" role="button" aria-disabled="true" aria-label={`${h.photoAdd} (${t.portal.owner.soon})`} title={t.portal.owner.soon}>
-        <Icon name="camera" size={18} />
-      </span>
-    </figure>
-  );
-}
-
 // "Naptárba": downloads a calendar file, which the phone offers to add to its calendar.
 // compact shows only the icon (the label is then read out to screen readers).
 export function CalendarLink({ href, what, compact = false }: { href: string; what: string; compact?: boolean }) {
@@ -95,27 +75,7 @@ export function CalendarLink({ href, what, compact = false }: { href: string; wh
   );
 }
 
-// One glass pill per pet with its mascot. Each is a link, so the choice lives in the address.
-export function PetPicker({ pets, current, base }: { pets: OwnerPet[]; current?: string; base: string }) {
-  if (pets.length < 2) return null;
-  return (
-    <nav className="mk-o-pets" aria-label={t.portal.owner.pets}>
-      {pets.map((pet) => (
-        <Link
-          key={pet.pet_id}
-          href={base + petQuery(pet.pet_id)}
-          className="mk-o-pet-pill mk-o-glass"
-          aria-current={pet.pet_id === current ? "true" : undefined}
-        >
-          <PetAvatar species={pet.species} size={32} />
-          {pet.name}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
-// The same choice as a segmented control, used on the inner pages.
+// The pet choice as a segmented control, used on the inner pages.
 export function PetSegments({ pets, current, base }: { pets: { pet_id: string; name: string }[]; current?: string; base: string }) {
   if (pets.length < 2) return null;
   return (

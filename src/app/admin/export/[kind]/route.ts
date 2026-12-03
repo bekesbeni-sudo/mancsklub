@@ -65,8 +65,8 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/admin/export
   } else if (kind === "suggestions") {
     const rows = await listSuggestions(db, "", 100000);
     csv = toCsv(
-      ["date", "clinic", "source", "signup_email"],
-      rows.map((r) => [formatDate(new Date(r.created_at)), r.clinic, r.source, r.email]),
+      ["date", "clinic", "town", "source", "email"],
+      rows.map((r) => [formatDate(new Date(r.created_at)), r.clinic, r.town, r.source, r.email]),
     );
   } else {
     return new Response("Not found", { status: 404 });

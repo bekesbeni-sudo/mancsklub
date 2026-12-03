@@ -1,7 +1,8 @@
 import "server-only";
 import { site } from "@/config/site";
 import { t } from "@/messages";
-import { adminPasswordEmailHtml, confirmationEmailHtml, surveyEmailHtml } from "./email-template";
+import { adminPasswordEmailHtml, brandedEmailHtml, confirmationEmailHtml, surveyEmailHtml } from "./email-template";
+import type { Reminder } from "./reminders";
 
 async function send(to: string, subject: string, text: string, html?: string): Promise<boolean> {
   try {
@@ -95,4 +96,38 @@ export async function sendSurveyBatch(items: { to: string; confirmUrl: string }[
     console.error("Survey batch failed", error);
     return false;
   }
+}
+
+// Reminder emails from the daily job. Returns whether it went out, so a failed one is tried again the next day.
+export async function sendReminder(r: Reminder, accountUrl: string, date: string): Promise<boolean> {
+  const e = t.portal.owner.reminderEmail;
+  const items = r.items.join(", ");
+  const content =
+    r.kind === "vaccine"
+      ? { subject: e.vaccine.subject(r.petName), title: e.vaccine.title(r.petName), body: e.vaccine.body(r.petName, items, date) }
+      : r.kind === "unused"
+        ? { subject: e.unused.subject(r.petName), title: e.unused.title, body: e.unused.body(r.petName, items, date) }
+        : { subject: e.ending.subject(r.petName), title: e.ending.title(r.petName), body: e.ending.body(r.petName, date) };
+  const paragraphs = [e.hello(r.ownerName), content.body];
+  if (!process.env.RESEND_API_KEY) {
+    if (process.env.NODE_ENV === "production") {
+      console.error("RESEND_API_KEY is not set, reminder not sent");
+      return false;
+    }
+    console.info(`Reminder (${r.kind}) to ${r.email}: ${content.subject}`);
+    return true;
+  }
+  const text = [...paragraphs, `${e.button}: ${accountUrl}`, e.note].join("\n\n");
+  const html = brandedEmailHtml({
+    subject: content.subject,
+    preheader: content.body,
+    title: content.title,
+    paragraphs,
+    button: e.button,
+    url: accountUrl,
+    note: e.note,
+    reason: e.reason(site.name),
+    pets: true,
+  });
+  return send(r.email, content.subject, text, html);
 }

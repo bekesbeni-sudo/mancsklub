@@ -123,6 +123,6 @@ export async function getOwner(): Promise<Owner | null> {
 
 export async function requireOwner() {
   const owner = await getOwner();
-  if (!owner) redirect("/gazdi/belepes");
+  if (!owner) redirect("/gazdi/udv");
   return owner;
 }

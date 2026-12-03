@@ -23,6 +23,14 @@ export const waitlistSchema = z.object({
     .enum([...landingPlanCodes, ""], { error: e.required })
     .optional()
     .transform((value) => value || null),
+  // From an invite link (?ajanlo=CODE). Anything malformed is dropped rather than failing the signup.
+  referralCode: z
+    .string()
+    .optional()
+    .transform((value) => {
+      const code = value?.trim().toUpperCase() ?? "";
+      return /^[A-Z0-9]{6}$/.test(code) ? code : null;
+    }),
 });
 
 export const clinicSuggestionSchema = z.object({
@@ -44,8 +52,19 @@ export const clinicSchema = z.object({
   privacy: accepted,
 });
 
+// The owner app's own signup: the pet first, then the account.
+export const ownerSignupSchema = z.object({
+  species: z.enum(["dog", "cat"], { error: e.required }),
+  petName: required(30),
+  fullName: required(120),
+  email,
+  password: z.string().min(10, t.portal.owner.signup.passwordShort).max(200, e.tooLong),
+  privacy: accepted,
+});
+
 export type WaitlistInput = z.output<typeof waitlistSchema>;
 export type ClinicInput = z.output<typeof clinicSchema>;
+export type OwnerSignupInput = z.output<typeof ownerSignupSchema>;
 
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const errors: Record<string, string> = {};

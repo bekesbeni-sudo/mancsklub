@@ -25,7 +25,7 @@ export default async function OwnerHealthPage({ searchParams }: PageProps<"/gazd
 
   return (
     <>
-      <header className="mk-o-head">
+      <header className="mk-o-head mk-o-health-area">
         <div>
           <h1 className="mk-o-h1">{h.title}</h1>
           <p className="mk-o-sub">{h.sub}</p>

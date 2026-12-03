@@ -11,6 +11,7 @@ import { LandingHero } from "./LandingHero";
 import { ScrollStory } from "./ScrollStory";
 import { PlanDeck } from "./PlanDeck";
 import { MoodBackdrop } from "./MoodBackdrop";
+import { PaletteSwitcher } from "./PaletteSwitcher";
 import type { LandingModel } from "./Landing";
 
 const m = t.landing.page;
@@ -277,6 +278,7 @@ export function LandingView({ v }: { v: LandingModel }) {
         {v.burstB && <Confetti v={v} />}
       </div>
       <MoodBackdrop />
+      <PaletteSwitcher />
       <main>
         <LandingHero />
 

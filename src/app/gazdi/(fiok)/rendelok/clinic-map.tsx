@@ -12,7 +12,7 @@ export type MapClinic = { id: string; name: string; town: string | null; lat: nu
 export const paw =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="9.5" r="1.8"/><circle cx="10" cy="5.5" r="1.8"/><circle cx="14" cy="5.5" r="1.8"/><circle cx="17.5" cy="9.5" r="1.8"/><path d="M12 11c-2.6 0-5 3.2-5 5.6 0 1.6 1.2 2.4 2.6 2.4 1 0 1.6-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.8 2.6-2.4C17 14.2 14.6 11 12 11z"/></svg>';
 
-// Keeps pins out from under the search bar and the list: on a phone the list is a sheet at the bottom,
+// Keeps pins out from under the search bar and the list (when the list is a sheet over the map): on a phone the list is a sheet at the bottom,
 // on a computer a panel on the left.
 function viewPadding(): { paddingTopLeft: [number, number]; paddingBottomRight: [number, number] } {
   const sheet = document.querySelector(".mk-o-sheet")?.getBoundingClientRect();
@@ -73,7 +73,9 @@ export function ClinicMap({
     import("leaflet").then((L) => {
       if (cancelled || !box.current || map.current) return;
       leaflet.current = L;
-      const m = L.map(box.current, { zoomControl: false, attributionControl: false }).setView([mapHome.lat, mapHome.lng], mapHome.zoom);
+      // The map sits in a card on a scrolling page (2026-12-01), so the mouse wheel scrolls the page;
+      // zoom with the buttons, a pinch or a double click.
+      const m = L.map(box.current, { zoomControl: false, attributionControl: false, scrollWheelZoom: false }).setView([mapHome.lat, mapHome.lng], mapHome.zoom);
       L.tileLayer(mapTiles.url, { maxZoom: mapTiles.maxZoom }).addTo(m);
       if (window.matchMedia("(min-width: 960px)").matches) L.control.zoom({ position: "bottomright" }).addTo(m);
       pins.current = L.layerGroup().addTo(m);

@@ -310,6 +310,8 @@ function useLandingModel() {
       species: pet === "none" ? "" : pet,
       petName,
       packageCode: interest === "unsure" ? "" : interest,
+      // An invite link from a member: mancsklub.hu/?ajanlo=CODE
+      referralCode: new URLSearchParams(window.location.search).get("ajanlo") ?? undefined,
     });
     sending.current = false;
     if (!result.ok) {

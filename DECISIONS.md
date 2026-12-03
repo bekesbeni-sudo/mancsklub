@@ -296,3 +296,129 @@ The Alap dog's head is too tall for the 3:2 card frame (either the ears or the t
 ## 2026-11-30: Cat package photos recentred
 
 All cat crops now centre on the whole head. The Plusz cat got 90px of its own dark background on each side, and the Senior cat 400px of its blurred background on top, so their heads fit the card frames (same method as the Alap dog).
+
+## 2026-11-30: Owner app in the landing's light look
+
+The owner app (`/gazdi`) moved from dark glass to the landing's light cream look, so the brand looks the same from the landing page to the app. Same cream ground (#FBF7F2), white frosted glass cards, dark brown text, tan and sage accents, pastel colour moods in the background, Instrument Sans body and Inter Tight headings. The main button is now dark brown with cream text. The member card, the "new record" banner and the featured perk stay dark brown on purpose, as the one strong accent, like the landing's closing card. The map tiles are only warmed slightly instead of turned dark. Small labels are no longer monospace capitals, and the cards on the home page no longer fade in one by one. Only colours and type changed: layouts and features are the same. All of it is in `src/styles/owner.css`.
+
+## 2026-11-30: Reminders, clinic invites, savings, family discount, invite codes
+
+Benjamin chose these after the backend check. Card payment waits for the company.
+
+- **Reminder emails:** a daily job (`/api/cron/reminders`, Vercel Cron at 07:00 UTC, protected by `CRON_SECRET`) sends three kinds, each once (`reminder_sends`): a vaccine is due (from 14 days before a year has passed since the last vaccination a partner clinic recorded, on the pet's current membership), included services still unused (from 30 days before the membership ends) and the membership ending (from 14 days before). Only active memberships. Owners can turn them off on the profile page (`owners.reminders_off_at`). They are service emails about the membership, not marketing. A failed email is tried again the next day. Logic in `src/lib/reminders.ts`.
+- **Owners invite their clinic:** "Hívd meg a rendelőd" (`/gazdi/rendelok/ajanlas`, linked from the clinic list and the profile) saves the clinic name and town into `clinic_suggestions` with the owner, at most five a day. It shows in `/admin/javaslatok` as "Gazdi meghívta (app)" and in its CSV. Nobody emails the clinic automatically: Benjamin contacts them.
+- **Savings on the home page:** the discount on unplanned care that clinics recorded this calendar year, over all of the owner's pets, linking to the membership page. With none yet, it says the partner clinics give a discount (with their range).
+- **Family discount:** 10% off the monthly fee for the second and further pets, kept in `app_settings` and editable at `/admin/arak` (0 to 50). A pet counts as extra when the same owner has another pet with an active membership when the new membership starts; the fee is then fixed for the year and the audit log records the percent and the list fee. Existing memberships never change. The packages page shows the discounted fee when it applies.
+- **Invite-a-friend codes:** each owner gets a 6-character code on the profile page with a link `mancsklub.hu/?ajanlo=CODE`. A waitlist signup through it records the inviter, and when the admin turns that signup into a member the owner record keeps it. Only tracked, no reward is promised until billing exists (Benjamin). The admin owner page shows the code, who invited them and how many they invited.
+
+## 2026-11-30: Owner app tab bar as sliding glass
+
+On a phone the bottom tab bar is a clear frosted-glass pill. A glass "lens" sits over the current tab: it slides with a small spring to a tapped tab, and it can be dragged along the bar with a finger, then opens the tab it is let go over (like the iOS and Instagram tab bars). While held it lifts and turns clearer. The computer sidebar is unchanged. Reduced-motion settings turn the animation off. Code: `src/components/owner-nav.tsx`, styles at the end of `src/styles/owner.css`.
+
+## 2026-11-30: Vercel BotID on the public forms
+
+There was no bot protection on the public forms, so Vercel BotID (Basic, free) now checks the waitlist signup and clinic suggestion on `/`, the clinic enquiry on `/partnereknek`, the logins on `/belepes` and `/gazdi/belepes`, and the two password-email forms (`/belepes/elfelejtett`, `/gazdi/belepes/jelszo`). Real visitors see nothing; a bot gets "Ezt a kérést nem tudtuk ellenőrizni" (`t.forms.blocked`). If the check itself fails, the visitor is let through. The pages are listed in `src/config/bot-protection.ts` (loaded by `src/instrumentation-client.ts`), and each of their actions calls `isBot()` from `src/lib/bot-check.ts`. It does nothing locally and only really works on Vercel. In the Vercel firewall, Bot Protection and the AI bot blocks stay off: they could catch the daily reminder job, and AI search assistants should be able to find the site. Deep Analysis (paid) is not needed yet.
+
+## 2026-11-30: Flat look on trial in the owner app
+
+After looking at the Lassie app, which does not read as AI-made, the owner app got a second, flat look to compare with the frosted-glass one: a plain cream ground, white cards with no blur, rim or shadow, a few solid pastel cards (sand, sage), a solid caramel band behind the greeting on the home screen with the pet card overlapping it, and the dark brown cards as flat solid brown. The health folder page turns green in this look, so it reads as health at a glance: a mint ground, a bright friendly green header band (the first muted sage felt too dull), green tiles, buttons and active tab. The phone tab bar stays glass. It is development only: a "Lapos / Üveg" switch at the top of every `/gazdi` screen picks the look and remembers it in the browser (a link can pick it too: `/gazdi?stilus=uveg`). The live site still shows the glass look. Code: `src/styles/owner-flat.css` and `src/components/owner-look-switcher.tsx`. When one look is chosen, either fold the flat rules into `owner.css` or delete both files.
+
+## 2026-12-01: Owner home screen cleanup after a design review
+
+A design review of `/gazdi` found what made it look generic or unfinished, and these were fixed (in both looks):
+- The top line no longer says "Szép napot, [name]". It shows today's date and where the chosen pet's membership stands, for example "Még mind a 10 ellátás jár idén", or "Még nincs tagság" or the membership state when something is wrong.
+- The logo shows in the top band only when there is no member card, because the card right below carries it.
+- The pet card is compact: a round picture, the name and the breed on top, and the membership facts below. The big empty photo frame and its camera button went: the button did nothing yet, and the mascot drawings cannot stand in for the photo because their collars carry their own names. The "Plusz · aktív" chip shows only when something is wrong, since the member card already names the package.
+- "Idei kereted" shows the first 4 items as simple rows with a "Mind a 10 ellátás" link to the membership page, instead of 10 identical tiles. The progress bar and the "X felhasználva" count appear only once something is used.
+- Contrast and tap areas: the date line in the caramel band is now readable (4.9:1), and the calendar button and the "Mind a 10 ellátás" link have full-size tap areas (44 px).
+
+## 2026-12-01: Page-specific owner app styles only follow the visible page
+
+The app keeps visited pages hidden in the background, so a rule like "the health page is open" also matched on the home screen: home turned green and lost its tab bar. Page-specific rules now only look at the page that is visible. The home allowance shows a segmented meter again (one segment per included service, green while still available), and a forint allowance with money left is listed first so its bar shows.
+
+## 2026-12-01: Owner app redesign, "quiet and premium" with motion (phase 1)
+
+The owner chose a quiet, premium direction with a moderate amount of motion, over a colour-per-section and a playful direction. It is a third option in the development style switch ("Csendes", now the default), in `src/styles/owner-premium.css`. White ground, the brand's Fraunces serif for names and big numbers, hairlines instead of boxes, the dark member card as the one bold element, green only for "still available". Motion: every page fades into the next (React view transitions, `src/app/gazdi/(fiok)/template.tsx`), the home screen opens with one sequence (card rises, a light sweeps across it, the allowance number counts up and the meter fills), and presses shrink things slightly. No tilting card, as the brand guide rules it out. Everything stops when the phone asks for reduced motion. The home screen now shows the pet's name as the title. Phase 1 covers the frame, tab bar, page transitions and home; the other screens only took on the new colours and type so far.
+
+## 2026-12-01: Owner app in a dark, banking-app style (Capital.com), with the Packhorse MVP's motion
+
+The owner showed the Capital.com app as the target, the same day the quiet premium look was built. New default look in the development style switch: "Sötét" (`src/styles/owner-dark.css`, `data-look="sotet"`). Black ground with a smoky caramel glow at the top, flat dark tiles, Inter Tight for big figures, caramel for actions, sage only for "still available". Structure, shared by all looks: four tabs (Főoldal, Rendelők, Egészség, Kedvezmények) plus a round menu button that opens a tile menu (Tagkártya, Rendelő keresése, Egészségmappa, Profil, Segítség); the profile is reached from a top bar (search line and profile button) on the main phone pages, the menu, and the computer sidebar. `/gazdi/kartya` opens the chosen pet's member card. The home screen is a banking-style overview: the pet, one big figure (services left this year, total dimmed) that counts up, the segmented meter, fact rows, the member card, then section titles with a chevron. Motion is taken from the Packhorse MVP: page parts rise in one after another, the tile menu pops up tile by tile on a blurred overlay, presses shrink slightly, and a light sweeps over the main button on hover. The view-transition page fade from earlier the same day was removed in favour of it. All motion stops with reduced motion.
+
+## 2026-12-01: Profile, health and perks in the banking-app layout
+
+Second step of the dark redesign, approved by the owner. Profile is an account screen: a square picture with the owner's initials, the name in large type, two tiles (member card, help), then plain menu rows under quiet labels (Tagság, Egészségmappa, Beállítások és információ); the member card itself lives on the home screen and its own page. Health: the pet's facts as plain rows, the new record as a banner card, upcoming dates in one card, the timeline filter as pill chips with counts, each year's entries in one card, sharing and upload as menu rows. Perks: the same pill chips with counts, flat offer cards, and the "how it works" steps moved below the offers. Shared pieces: `MenuRow` (profile page), `.mk-o-menurow`, `.mk-o-chipseg`, `.mk-o-banner`, `.mk-o-sectitle` in `owner.css`.
+
+## 2026-12-01: Clinics page as a scrolling page in the banking-app layout
+
+The owner clinics page (`/gazdi/rendelok`) is no longer a full-screen map with a pull-up sheet. It is now a normal scrolling page: title, search with the locate button, filter chips (all, near me, with discount, each with a count), the map in a rounded card, then one card per clinic with the discount and the place (or the distance once the location is known) as large figures, plus "Útvonal" and "Térképen" buttons. "Térképen" selects the clinic and scrolls back to the map. Mouse wheel zoom on the map is off so the wheel scrolls the page; zoom still works with the buttons and pinch.
+
+## 2026-12-01: Light version of the banking-app look, now the default in the style trial
+
+The owner worried that a black app may put pet owners off, so the banking-app look also comes in light ("Világos", `data-look="vilagos"`), first in the development style switch. It shares every shape, font, layout and motion rule with the dark look (`owner-dark.css` applies to both); `owner-light.css` only swaps the colours: warm white ground with the same orange glow at the top, white cards with a soft warm shadow, light tan inner boxes, dark brown text. The feature cards (member card, new record banner, featured perk) stay dark brown with an orange light, as the few dark objects on the screen. On the clinic cards the discount box is soft green, the place or distance box tan. The map is shown normally, slightly warmed, not inverted.
+
+## 2026-12-01: Light look as a white sheet on a moving colour, one typeface, photo in the top bar
+
+After the first light version, the owner asked for it to work like the Capital.com app:
+- A slowly moving orange and red colour field fills the background. On top of it lies a white sheet with round top corners that holds the whole page. Only the strip above the sheet shows the colour; the search bar and the profile photo sit there. The cards on the sheet are flat light grey with white boxes inside them. The colour stops moving for people who turn motion off.
+- The top bar (clinic search and profile photo) now shows on the four tab pages and the profile page. On the clinics page it puts the cursor into the page's own search box.
+- The round menu button is grey in the light look. The tile menu opens as the dark tiles on the same moving colour. The "Rendelő keresése" tile is blue and the "Egészségmappa" tile green, in both looks.
+- One typeface for all text in the banking-app look (light and dark), set by `--o-face` in `owner-dark.css`. Inter Tight is a stand-in: the owner will choose a new typeface.
+- Profile photo: uploading one is not built yet. In development a sample photo (the golden retriever illustration) shows in the top bar and on the profile page; the live site shows the person icon and the initials. Real uploads need file storage and a database column, which is a later step.
+- Perks page tidied: smaller partner logos, the discount on the partner line, no dashed box, smaller filter chips (on every page), the "how it works" steps as a plain numbered list, and the invite as one tappable row.
+
+## 2026-12-01: Video background in the light look
+
+The owner supplied a stock video of orange ink in water to use as the moving background, like the Capital.com app. It runs behind the white sheet and behind the open tile menu, softened (blur) and slightly darkened so the white search text reads. It is a 16-second loop cut from the 4K original and made smaller for phones (640 wide, about 4 MB) in `public/owner/background.mp4`, with a still picture (`background-poster.jpg`) that shows while it loads and for people who turn motion off. For now the video is rendered by the development style switch, because the light look only exists there; when the light look goes live it moves into `OwnerShell`. Before launch, check the video's licence (the file name suggests Pexels, which allows free use).
+
+## 2026-12-01: Figtree as the owner app's typeface, standing in for Lassie's Eina01
+
+The owner asked for the fonts of the Lassie website. Earlier we had only read the font's name from their site, not saved any files: Lassie sets all text in "Eina01" (with Roboto Mono for code). Eina01 is a paid typeface, so its files cannot be taken from their site; using it needs our own licence. Until then the banking-app look (light and dark) uses Figtree, a free Google font with full Hungarian accents and a similar round, friendly feel; it was already picked as the Lassie-like face in the earlier design work. It loads only in the owner area (`owner-shell.tsx`) and is set in one place, `--o-face` in `owner-dark.css`. If Eina01 is licensed, add its files and change that one line.
+
+## 2026-12-02: Light look: new background video, sheet on home only, white tile menu, calmer home top
+
+Owner feedback on the light look:
+- The background video is now a soft blue and green blur the owner supplied (replaces the orange ink; `public/owner/background.mp4`, 15 seconds, about 0.85 MB, plus `background-poster.jpg`). No blur or darkening is needed on it.
+- The white sheet over the video is on the home page only. The other pages are plain white; their top bar has dark text and a grey photo button. On computers the sidebar is light grey so it stands apart from the white pages.
+- The tile menu opens on the same video on every page, as white tiles: the member card tile warm, the clinic search tile blue and the health folder tile green, each as a soft tint with a coloured icon. The orange "flame" colour field is gone.
+- Home top: no pet row (name and round pet picture) above the figure any more; a quiet label "<pet> idei kerete" names the pet instead. The membership facts (valid until, monthly fee, discount or savings) are one grouped card with thin lines between the rows instead of three separate cards, in both banking looks.
+
+## 2026-12-02: One owner app look; the style switch and the other looks deleted
+
+The owner settled on the light banking-app look and asked to remove the trial switch and the looks no longer chosen. Deleted: the style switch (`owner-look-switcher.tsx` and its texts), the quiet premium look (`owner-premium.css`), the flat look (`owner-flat.css`), the dark look's colours and its glow, and the glass look as a choice. `OwnerShell` and the login frame now always set `data-look="vilagos"`, so the look is the same in development and on the live site. The shared shapes moved from `owner-dark.css` to `owner-app.css`; the colours, the home page's sheet and the video stay in `owner-light.css`; the video component is `owner-backdrop.tsx`. The owner area now loads only Figtree (Inter and JetBrains Mono are no longer downloaded there). Some colour values in `owner-app.css` are leftovers from the dark look that `owner-light.css` overrides; they can be folded together later.
+
+## 2026-12-02: Owner app on iPhone Safari
+
+- Checked in the iOS Simulator (iPhone 18 Pro, Safari). The owner pages, login included, use `viewportFit: "cover"` (in `src/app/gazdi/layout.tsx`) and the top bar pads for the notch with `env(safe-area-inset-top)`.
+- On the home page the page colour is a green from the video, so Safari's strip behind the clock is not a white band.
+- The white fade under the tab bar is shorter and softer, so less of the page washes out above it.
+
+## 2026-12-02: The owner area becomes a phone app (Capacitor)
+
+Benjamin decided that owners will use a real app from the App Store and Google Play, not only the website. This replaces the "Web first" decision of 2026-11-17. Of the two ways (wrap the existing owner pages, or rebuild the app natively) he chose the wrap, with Capacitor 8 (`@capacitor/core`, `@capacitor/ios`, `@capacitor/cli` 8.3.7; 9.0 was only two days old).
+
+- The app opens the owner pages from the server (`server.url` in `capacitor.config.ts`), so every website change shows in the app too. `MK_APP_URL` picks the server: `npm run app:ios:dev` uses the local dev server on port 3001, `npm run app:ios` the live site. The only page inside the app is "Nincs internetkapcsolat" (`mobile/www/offline.html`, texts in `t.app`, kept in step by `tests/app-shell.test.ts`).
+- The Xcode project is in `ios/`. iOS 27 only starts apps that use scenes, which Capacitor 8's template does not, so `ios/App/App/AppDelegate.swift` has a `SceneDelegate` and `Info.plist` a scene manifest. Build output goes to `.ios-build/` (ignored).
+- The page reaches behind the clock and the home bar (`contentInset: "never"`); a frosted strip sits behind the clock (`owner-light.css`).
+- The app id `hu.mancsklub.app` and the app name (from `site.name`) are placeholders until the trademark opinion: the id cannot change once the app is in the stores.
+- Apple rejects apps that are only a website in a frame, so before review the app needs real phone features. Planned: push notifications (the reminders that are emails today), Face ID login, the member card in Apple Wallet. Not built yet.
+- Android comes later: it needs Android Studio, which is not installed.
+
+## 2026-12-02: Home leads with the pet, search bar on home only, lower tab bar
+
+- The home page now opens with the pet: photo, name, package and kind (the photo is the golden retriever sample in development for dogs, a paw otherwise). With more than one pet in the account, the pet switch sits right under it. The big "10/10" moved into one grey "Idei kereted" card with the meter.
+- The "Rendelő keresése" bar and the profile photo are on the home page only; the other pages start with their title.
+- No frosted strip behind the clock on the home page: the video runs straight up. Other pages keep the light strip.
+- The tab bar and menu button sit closer to the bottom edge (`--o-nav-bottom` in `owner.css`), just clear of the iPhone's home bar, and the white fade behind them is as tall as the bar.
+- Same day, after feedback: no profile button at the top of the home page (the profile is in the tile menu), so the search line has the bar to itself. The pet header is centred, with a large round photo. The development sample photos are real photos (`public/owner/demo-dog.jpg`, `demo-cat.jpg`, cut from the landing's package pictures, `t.portal.owner.demo.petPhotos`), not the stickers.
+- The pet switch is an arrow by the pet's name (only with more than one pet). It opens a sheet from the bottom listing the pets with their photo and a round mark on the current one; tapping a pet switches the whole home page to it at once, with no extra save step. Code: `src/components/owner-pet-switch.tsx`; the old row of pet pills (`PetPicker`) was removed.
+
+## 2026-12-02: Owners sign up in the app, welcome slides, loading animation
+
+- Benjamin's choice: owners can now make their own account in the app, before card payment exists. This replaces "the admin creates members" (2026-11-06) for new owners. They get an account and a pet profile; the membership starts later, once payment is ready. Until then the home page shows "Még nincs tagság" and "Csomag választása".
+- Someone who is not logged in lands on `/gazdi/udv`: three swipeable slides (photo, title, one sentence each, texts in `t.portal.owner.welcome`), with "Regisztrálok" and "Már van fiókom" always visible. Logging out also lands there. The login page links to signup.
+- Signup (`/gazdi/regisztracio`) asks one question per screen, with a back button and three progress bars: dog or cat (two photo tiles), the pet's name, then the owner's name, email, password (at least 10 characters) and the privacy consent. Benjamin chose only the pet's name and kind as questions; more pets, birth date, breed and the home clinic come later in the profile.
+- An email that already has an account gets "Ezzel az e-mail-címmel már van fiók" and a login link. The email is not confirmed yet at signup; to decide before launch (it matters once reminders and payment emails go to these addresses).
+- Signup follows the forms switch (`FORMS_OPEN`, and the data controller in `site.ts` on the live site) and Vercel BotID, like the other public forms.
+- Migration `20261202000000_owner_signup.sql`: `owners.signup_source` ('admin' or 'app'), `privacy_version` and `privacy_accepted_at`.
+- The loading animation: the paw logo (`site.mark`, cut from the logo) breathes, and paw prints walk under it. It shows while owner pages load, and after signup as "Készül [név] profilja" for under two seconds before the app opens. Still for people who turn motion off. Code: `src/components/owner-loader.tsx`, styles in `src/styles/owner-start.css`.
+- On the iPhone the keyboard does not open by itself on the name question (iOS allows that only after a tap); the owner taps the field.

@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { findAdminForLogin, markAdminLogin, resetToken, setPasswordWithToken } from "@/lib/admin-users";
 import { endSession, startSession } from "@/lib/auth";
+import { isBot } from "@/lib/bot-check";
 import { passwordLinkUrl } from "@/lib/base-url";
 import { sendAdminPasswordLink } from "@/lib/email";
 import { getDb } from "@/lib/db";
@@ -20,6 +21,7 @@ export async function login(_: ActionState, formData: FormData): Promise<ActionS
   const password = String(formData.get("password") ?? "");
   const failed = { error: t.portal.login.failed };
   if (!user || !password) return failed;
+  if (await isBot()) return { error: t.forms.blocked };
 
   if (user === "admin") {
     const adminPassword = process.env.ADMIN_PASSWORD;
@@ -59,6 +61,7 @@ export async function requestPasswordReset(_: ActionState, form: FormData): Prom
   const f = t.portal.password;
   const email = z.email().safeParse(String(form.get("email") ?? "").trim().toLowerCase());
   if (!email.success) return { error: f.invalidEmail };
+  if (await isBot()) return { error: t.forms.blocked };
   const token = await resetToken(await getDb(), email.data);
   if (token) {
     const url = await passwordLinkUrl(token);

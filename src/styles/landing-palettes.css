@@ -1,0 +1,78 @@
+/* Colour trials for the landing page (2026-11-30, development only). PaletteSwitcher.tsx sets
+   data-pal on the page root; without it the page keeps the current cream and brown. Each palette
+   only sets the --p-* values below, the shared block maps them onto the page. Not used on the live
+   site until a palette is chosen and moved into landing-x.css. */
+@layer components {
+
+/* Zsálya: calm sage green with an apricot accent. */
+.pw.lx[data-pal="zsalya"]{
+  --lx-bg:#F2F6F1; --lx-bg2:#E3ECDF; --lx-fg:#1C2A22;
+  --lx-mute:rgba(28,42,34,.70); --lx-dim:rgba(28,42,34,.50); --lx-line:rgba(28,42,34,.10); --lx-edge:rgba(28,42,34,.12);
+  --lx-tan:#2F6E50; --lx-sage:#D9773F; --lx-on:#F5FAF4;
+  --p-rgb:38,78,58; --p-brand:#5FA37E; --p-hover:#2C4637;
+  --p-card2:#EEF5EC; --p-soft:#E2EEDC; --p-soft-b:#C7DCC0;
+  --p-mc-a:#6FAF8B; --p-mc-b:#2F6E50; --p-end-acc:#BFE3CB;
+  --p-m1:rgba(190,222,198,.9); --p-m2:rgba(255,214,182,.45); --p-m3:rgba(214,234,212,.95); --p-m4:rgba(250,224,196,.6);
+}
+
+/* Korall: clean white, coral and teal. Brighter and more playful. */
+.pw.lx[data-pal="korall"]{
+  --lx-bg:#FFFFFF; --lx-bg2:#F6F3F1; --lx-fg:#1E1B1A;
+  --lx-mute:rgba(30,27,26,.68); --lx-dim:rgba(30,27,26,.48); --lx-line:rgba(30,27,26,.09); --lx-edge:rgba(30,27,26,.12);
+  --lx-tan:#E4573B; --lx-sage:#14806F; --lx-on:#FFFFFF;
+  --p-rgb:150,60,40; --p-brand:#E4573B; --p-hover:#3A3432;
+  --p-card2:#FFF6F3; --p-soft:#E1F2EE; --p-soft-b:#B9E0D7;
+  --p-mc-a:#F08A6C; --p-mc-b:#C9432B; --p-end-acc:#FFB9A6;
+  --p-m1:rgba(255,206,190,.75); --p-m2:rgba(176,228,216,.55); --p-m3:rgba(196,236,226,.8); --p-m4:rgba(255,226,214,.7);
+}
+
+/* Éjkék: cool blue-grey with a navy text colour and a warm peach accent. Calm and premium. */
+.pw.lx[data-pal="ejkek"]{
+  --lx-bg:#F4F6FB; --lx-bg2:#E5EAF4; --lx-fg:#162038;
+  --lx-mute:rgba(22,32,56,.70); --lx-dim:rgba(22,32,56,.50); --lx-line:rgba(22,32,56,.10); --lx-edge:rgba(22,32,56,.12);
+  --lx-tan:#D46A43; --lx-sage:#3657B0; --lx-on:#FFFFFF;
+  --p-rgb:30,46,90; --p-brand:#F08F63; --p-hover:#2B3A5E;
+  --p-card2:#F1F4FB; --p-soft:#E3E9F8; --p-soft-b:#C3CFEE;
+  --p-mc-a:#5873C4; --p-mc-b:#1F3270; --p-end-acc:#FFC3A6;
+  --p-m1:rgba(198,212,244,.9); --p-m2:rgba(255,212,190,.5); --p-m3:rgba(214,224,248,.95); --p-m4:rgba(255,226,208,.6);
+}
+
+/* Shared mapping: the hardcoded cream and brown spots, now driven by the palette. */
+.pw.lx[data-pal]{--lx-shadow:0 24px 50px -28px rgba(var(--p-rgb),.38)}
+.pw.lx[data-pal] .brand b{color:var(--p-brand)}
+.pw.lx[data-pal] .lx-btn-light:hover,.pw.lx[data-pal] .lx-plan-foot a:hover{background:var(--p-hover)}
+.pw.lx[data-pal] .lx-mood[data-mood="what"],.pw.lx[data-pal] .lx-mood[data-mood="end"]{--ma:var(--p-m1);--mb:var(--p-m2)}
+.pw.lx[data-pal] .lx-mood[data-mood="how"],.pw.lx[data-pal] .lx-mood[data-mood="faq"]{--ma:var(--p-m3);--mb:var(--p-m4)}
+.pw.lx[data-pal] .lx-mood[data-mood="price"],.pw.lx[data-pal] .lx-mood[data-mood="join"]{--ma:var(--p-m4);--mb:var(--p-m3)}
+.pw.lx[data-pal] .lx-stage-ic{color:var(--lx-tan)}
+.pw.lx[data-pal] .lx-scr-list li.on{background:var(--p-soft);border-color:var(--p-soft-b)}
+.pw.lx[data-pal] .lx-scr-map{background:linear-gradient(180deg,var(--p-soft),var(--lx-bg))}
+.pw.lx[data-pal] .lx-mcard{background:linear-gradient(140deg,var(--p-mc-a),var(--p-mc-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 18px 30px -16px rgba(var(--p-rgb),.6)}
+.pw.lx[data-pal] .lx-deck-card > .lx-plan,.pw.lx[data-pal] .lx-special .lx-plan{background:linear-gradient(165deg,#FFFFFF,var(--p-card2));border-color:var(--lx-line);box-shadow:0 30px 50px -30px rgba(var(--p-rgb),.45)}
+.pw.lx[data-pal] .lx-deck-nav > button{box-shadow:0 10px 22px -14px rgba(var(--p-rgb),.45)}
+.pw.lx[data-pal] .lx-join-media{background-color:var(--lx-bg2)}
+.pw.lx[data-pal] .lx-join-box{box-shadow:0 40px 80px -44px rgba(var(--p-rgb),.5)}
+.pw.lx[data-pal] .lx-ok-ic{background:var(--p-soft)}
+.pw.lx[data-pal] .lx-ok-mail{background:var(--p-soft);border-color:var(--p-soft-b)}
+.pw.lx[data-pal] .lx-end{--lx-tan:var(--p-end-acc)}
+.pw.lx[data-pal] footer .soc{color:var(--lx-on)}
+.pw.lx[data-pal] .lh-gh:not(.lh-dark) .lh-btn-sm{background:var(--lx-fg);color:var(--lx-on)}
+.pw.lx[data-pal] .lh-gh:not(.lh-dark) .lh-links{color:var(--lx-fg)}
+/* The form (styled in landing.css). */
+.pw.lx[data-pal] .inp,.pw.lx[data-pal] .uichip b,.pw.lx[data-pal] .cta-cl-lbl{color:var(--lx-fg)}
+.pw.lx[data-pal] .pet-opt{border-color:var(--lx-edge)}
+.pw.lx[data-pal] .pet-opt.on .rd{background:var(--lx-sage);border-color:var(--lx-sage)}
+.pw.lx[data-pal] .fs-next,.pw.lx[data-pal] .cta-cl-fld .btn{background:var(--lx-fg);color:var(--lx-on)}
+.pw.lx[data-pal] .fs-segs i{background:var(--lx-bg2)}
+.pw.lx[data-pal] .fs-segs i.f{background:var(--lx-sage)}
+
+/* The switcher itself. */
+.pal-sw{position:fixed;z-index:90;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:18px;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.1);box-shadow:0 16px 40px -16px rgba(0,0,0,.35);font:600 13px/1.2 system-ui,sans-serif;color:#222;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pal-sw p{margin:0 0 2px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#777}
+.pal-sw div{display:flex;gap:6px;flex-wrap:wrap}
+.pal-sw button{display:inline-flex;align-items:center;gap:7px;padding:7px 11px 7px 7px;border-radius:999px;border:1.5px solid rgba(0,0,0,.12);background:#fff;font:inherit;color:inherit;cursor:pointer}
+.pal-sw button[aria-pressed="true"]{border-color:#222;background:#222;color:#fff}
+.pal-sw i{display:inline-flex;width:30px;height:16px;border-radius:999px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pal-sw i b{flex:1}
+@media (max-width:640px){.pal-sw{left:12px;right:12px;bottom:12px}}
+}

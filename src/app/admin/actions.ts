@@ -18,6 +18,7 @@ import { hashPassword } from "@/lib/passwords";
 import { enrollMember } from "@/lib/portal-queries";
 import { t } from "@/messages";
 import { parseLocation } from "@/lib/geo";
+import { setFamilyDiscountPercent } from "@/lib/engagement";
 
 const p = t.portal;
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
@@ -315,4 +316,19 @@ export async function viewAsOwner(ownerId: string) {
   );
   await setViewAs(owner.id);
   redirect("/gazdi");
+}
+
+// The family discount for second and further pets. Only new memberships use it.
+export async function saveFamilyDiscount(_: ActionState, form: FormData): Promise<ActionState> {
+  const { actor } = await requireAdmin();
+  const a = p.admin.prices;
+  const percent = Number(text(form, "percent").replace(",", "."));
+  if (text(form, "percent") === "" || !Number.isFinite(percent) || percent < 0 || percent > 50) return { error: a.familyInvalid };
+  try {
+    await setFamilyDiscountPercent(await getDb(), percent, actor);
+    revalidatePath("/admin/arak");
+    return { ok: a.familySaved };
+  } catch (error) {
+    return failure(error);
+  }
 }

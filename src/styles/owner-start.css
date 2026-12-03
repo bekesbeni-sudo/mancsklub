@@ -1,0 +1,252 @@
+/* The owner app's screens before login (2026-12-02): the loading animation, the welcome slides and the
+   signup questions. Full screen, white, no tab bar. Colours follow owner-light.css. */
+
+.mk-o-start {
+  display: block;
+  min-height: 100dvh;
+  background: #fff;
+  color: #22180F;
+  font-family: var(--o-face);
+}
+
+/* No frosted strip under the clock here (owner-light.css draws it on the inner pages): the welcome photo
+   runs up behind the clock. */
+.mk-o.mk-o-start::before { display: none; }
+.mk-o-start .mk-o-btn { box-sizing: border-box; }
+
+/* Loading: the paw logo breathes, and paw prints walk across under it. */
+.mk-o-loader {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+  box-sizing: border-box;
+}
+.mk-o-loader__mark {
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  animation: mk-loader-breathe 2.4s ease-in-out infinite;
+}
+.mk-o-loader__trail { display: flex; gap: 8px; height: 40px; align-items: center; }
+.mk-o-loader__paw {
+  fill: #B58E66;
+  rotate: 90deg;
+  opacity: 0;
+  width: 22px;
+  height: 22px;
+  animation: mk-loader-step 2.4s ease-out infinite;
+  animation-delay: calc(var(--i) * 0.28s);
+}
+/* Left, right, left: the prints sit a little up and down, like real steps. */
+.mk-o-loader__paw:nth-child(odd) { translate: 0 -7px; }
+.mk-o-loader__paw:nth-child(even) { translate: 0 7px; }
+.mk-o-loader__label { margin: 0; font-size: 15px; font-weight: 600; color: #776A5F; }
+
+@keyframes mk-loader-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@keyframes mk-loader-step {
+  0% { opacity: 0; scale: 0.6; }
+  10% { opacity: 1; scale: 1; }
+  55% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+
+/* Welcome: a photo on top with the logo over it, the words under it, and the two ways in at the bottom. */
+.mk-o-welcome {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.mk-o-welcome__logo {
+  position: absolute;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top) + 18px);
+  left: 24px;
+  width: auto;
+  height: 22px;
+}
+.mk-o-welcome__track {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.mk-o-welcome__track::-webkit-scrollbar { display: none; }
+.mk-o-welcome__slide {
+  flex: 0 0 100%;
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.mk-o-welcome__photo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0 0 36px 36px;
+  background: #F4F2EF;
+}
+.mk-o-welcome__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* A soft shade at the top, so the white logo and the clock stay readable on bright photos. */
+.mk-o-welcome__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(env(safe-area-inset-top) + 110px);
+  background: linear-gradient(180deg, rgba(20, 12, 6, 0.45), rgba(20, 12, 6, 0));
+}
+.mk-o-welcome__copy { min-height: 150px; padding: 26px 24px 0; box-sizing: border-box; }
+.mk-o-welcome__title { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; }
+.mk-o-welcome__text { margin: 10px 0 0; max-width: 34ch; font-size: 16px; line-height: 1.45; color: #776A5F; }
+.mk-o-welcome__foot {
+  display: grid;
+  gap: 10px;
+  padding: 6px 24px calc(18px + env(safe-area-inset-bottom));
+}
+.mk-o-welcome__dots { display: flex; gap: 2px; margin: 0 0 6px -8px; }
+/* Each dot is a 24px button for the finger, with the small dot drawn inside. */
+.mk-o-welcome__dots button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: width 0.25s ease;
+}
+.mk-o-welcome__dots button::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(34, 24, 15, 0.18);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+.mk-o-welcome__dots button.is-on { width: 38px; }
+.mk-o-welcome__dots button.is-on::after { width: 24px; background: #22180F; }
+
+/* Signup: a back button and three progress bars on top, then one question per screen. */
+.mk-o-signup {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) 24px calc(24px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.mk-o-signup__bar { display: flex; align-items: center; gap: 16px; min-height: 48px; }
+.mk-o-signup__back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #F4F2EF;
+  color: #22180F;
+  cursor: pointer;
+}
+.mk-o-signup__progress { flex: 1; display: flex; gap: 6px; }
+.mk-o-signup__progress span { flex: 1; height: 6px; border-radius: 99px; background: #ECE9E5; transition: background-color 0.3s ease; }
+.mk-o-signup__progress span.is-on { background: #A9642C; }
+
+.mk-o-signup__step { display: flex; flex-direction: column; padding-top: 30px; animation: mk-step-in 0.35s ease-out; }
+.mk-o-signup__title { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; outline: none; }
+.mk-o-signup__lead { margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: #776A5F; }
+
+.mk-o-signup__species { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+.mk-o-signup__tile {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #F4F2EF;
+  cursor: pointer;
+  transition: scale 0.15s ease;
+}
+.mk-o-signup__tile:active { scale: 0.97; }
+.mk-o-signup__tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mk-o-signup__tile span {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 9px 16px;
+  border-radius: 99px;
+  background: #fff;
+  color: #22180F;
+  font: 700 16px/1 var(--o-face);
+}
+.mk-o-signup__tile.is-on { outline: 3px solid #A9642C; outline-offset: 3px; }
+
+.mk-o-signup__avatar {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 4px #fff, 0 12px 26px -12px rgba(34, 24, 15, 0.45);
+}
+.mk-o-signup__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.mk-o-signup__field { display: block; margin-top: 22px; }
+.mk-o-signup__big {
+  width: 100%;
+  padding: 12px 0 10px;
+  border: 0;
+  border-bottom: 2px solid #ECE9E5;
+  border-radius: 0;
+  background: transparent;
+  color: #22180F;
+  font: 700 28px/1.2 var(--o-face);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.mk-o-signup__big:focus { border-color: #A9642C; }
+/* The brown underline already shows where the typing goes, so no extra frame. */
+.mk-o-start .mk-o-signup__big:focus-visible { outline: none; }
+.mk-o-signup__big::placeholder { color: #C9C1B9; }
+.mk-o-signup__hello { min-height: 22px; margin: 12px 0 22px; font-size: 16px; font-weight: 700; color: #3B8237; }
+
+.mk-o-signup__fields { display: grid; gap: 16px; margin: 24px 0 22px; }
+.mk-o-start .mk-label { font-family: var(--o-face); }
+.mk-o-start .mk-input { font-family: var(--o-face); background: #F4F2EF; border-color: transparent; }
+.mk-o-start .mk-input:focus { background: #fff; border-color: #A9642C; box-shadow: 0 0 0 4px rgba(169, 100, 44, 0.16); }
+.mk-o-signup__hint { font-size: 13px; font-weight: 400; color: #776A5F; }
+.mk-o-signup__check { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.45; color: #22180F; }
+.mk-o-signup__check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #A9642C; }
+.mk-o-signup__error { margin: 0 0 16px; font-size: 14px; font-weight: 600; line-height: 1.4; color: #C2521B; }
+.mk-o-signup__foot { margin: auto 0 0; padding-top: 28px; text-align: center; font-size: 14px; color: #776A5F; }
+.mk-o-signup__closed { padding: 40vh 24px 0; text-align: center; font-weight: 600; }
+
+@keyframes mk-step-in {
+  from { opacity: 0; translate: 24px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-o-loader__mark, .mk-o-signup__step { animation: none; }
+  .mk-o-loader__paw { animation: none; opacity: 1; }
+  .mk-o-welcome__dots button, .mk-o-welcome__dots button::after, .mk-o-signup__progress span { transition: none; }
+}

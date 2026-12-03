@@ -68,6 +68,7 @@ describe("validation", () => {
       species: null,
       petName: null,
       packageCode: null,
+      referralCode: null,
     });
   });
 

@@ -41,10 +41,13 @@ yarn-error.log*
 next-env.d.ts
 
 # local development database
-/.local-data
+/.local-data*
 !.env.example
 /.next-check
 /.next-test
 
 # Supabase CLI link state
 /supabase/.temp
+
+# iPhone app build output
+/.ios-build

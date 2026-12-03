@@ -4,6 +4,7 @@ import { Icon } from "@/components/owner-icons";
 import { pickPet } from "@/components/owner-ui";
 import { requireOwner } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { familyDiscountPercent } from "@/lib/engagement";
 import { ownerPets } from "@/lib/owner";
 import { getPackages } from "@/lib/queries";
 import { t } from "@/messages";
@@ -16,8 +17,10 @@ export default async function OwnerPackagesPage({ searchParams }: PageProps<"/ga
   await connection();
   const owner = await requireOwner();
   const db = await getDb();
-  const [pets, packages, { kedvenc }] = await Promise.all([ownerPets(db, owner.id), getPackages(db), searchParams]);
+  const [pets, packages, family, { kedvenc }] = await Promise.all([ownerPets(db, owner.id), getPackages(db), familyDiscountPercent(db), searchParams]);
   const pet = pickPet(pets, kedvenc);
+  // This pet counts as an extra pet when another of the owner's pets already has an active membership.
+  const extraPet = !!pet && pets.some((other) => other.pet_id !== pet.pet_id && other.state === "active");
   const p = t.portal.owner.packages;
   return (
     <div className="mk-o-full" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -30,7 +33,7 @@ export default async function OwnerPackagesPage({ searchParams }: PageProps<"/ga
           {pet && <p className="mk-o-sub" style={{ margin: 0 }}>{p.sub(pet.name)}</p>}
         </div>
       </div>
-      <PackagePicker packages={packages} species={pet?.species ?? "dog"} current={pet?.state === "active" ? pet.package_code : null} />
+      <PackagePicker packages={packages} species={pet?.species ?? "dog"} current={pet?.state === "active" ? pet.package_code : null} familyPercent={family} extraPet={extraPet} />
     </div>
   );
 }

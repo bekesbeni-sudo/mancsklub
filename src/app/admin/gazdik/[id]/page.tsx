@@ -6,6 +6,7 @@ import { PageHead } from "@/components/shell";
 import { getOwnerRow, ownerPetsAdmin, type AdminPet } from "@/lib/admin-queries";
 import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { adminOwnerReferrals } from "@/lib/engagement";
 import { formatFt } from "@/lib/format";
 import { getPackages } from "@/lib/queries";
 import { t } from "@/messages";
@@ -57,7 +58,7 @@ export default async function OwnerPage({ params }: PageProps<"/admin/gazdik/[id
   const db = await getDb();
   const owner = await getOwnerRow(db, id);
   if (!owner) notFound();
-  const [pets, packages] = await Promise.all([ownerPetsAdmin(db, id), getPackages(db)]);
+  const [pets, packages, referral] = await Promise.all([ownerPetsAdmin(db, id), getPackages(db), adminOwnerReferrals(db, id)]);
   return (
     <>
       <Link href="/admin/gazdik" className="mk-back">{t.portal.back}</Link>
@@ -88,6 +89,27 @@ export default async function OwnerPage({ params }: PageProps<"/admin/gazdik/[id
           <p className="mk-muted">{o.emailHint}</p>
         </ActionForm>
       </section>
+      {referral && (
+        <section className="mk-panel">
+          <h2 className="mk-h">{o.referral}</h2>
+          <dl className="mk-dl">
+            <dt>{o.referralCode}</dt>
+            <dd>{referral.code ?? <span className="mk-muted">{o.noCode}</span>}</dd>
+            <dt>{o.referredBy}</dt>
+            <dd>
+              {referral.referred_by_id ? (
+                <Link href={`/admin/gazdik/${referral.referred_by_id}`}>{referral.referred_by_name}</Link>
+              ) : (
+                <span className="mk-muted">{o.nobody}</span>
+              )}
+            </dd>
+            <dt>{o.invitedLabel}</dt>
+            <dd>{o.invitedCount(referral.signups, referral.members)}</dd>
+            <dt>{o.reminders}</dt>
+            <dd>{referral.reminders_off ? o.remindersOff : o.remindersOn}</dd>
+          </dl>
+        </section>
+      )}
       {pets.map((pet) => (
         <section key={pet.id} className="mk-panel">
           <h2 className="mk-h">{pet.name}</h2>

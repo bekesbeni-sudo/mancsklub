@@ -94,6 +94,26 @@ export type OwnerPet = {
   state: "active" | "expired" | "cancelled" | null;
 };
 
+// The app's own signup: the owner and their first pet in one go, already with a password.
+// "taken" when the email already has an account; the owner then logs in instead.
+export function signUpOwner(
+  db: Db,
+  input: { email: string; fullName: string; passwordHash: string; petName: string; species: "dog" | "cat"; privacyVersion: string },
+): Promise<string | "taken"> {
+  return db.transaction(async (tx) => {
+    const [owner] = await tx.query<{ id: string }>(
+      `insert into owners (email, full_name, password_hash, password_set_at, last_login_at, signup_source, privacy_version, privacy_accepted_at)
+       values ($1, $2, $3, now(), now(), 'app', $4, now())
+       on conflict (email) do nothing
+       returning id`,
+      [input.email, input.fullName, input.passwordHash, input.privacyVersion],
+    );
+    if (!owner) return "taken";
+    await tx.query("insert into pets (owner_id, name, species) values ($1, $2, $3)", [owner.id, input.petName, input.species]);
+    return owner.id;
+  });
+}
+
 const today = "(now() at time zone 'Europe/Budapest')::date";
 
 // Each pet once, with its current membership if it has one. ends_on is the first day after the membership.

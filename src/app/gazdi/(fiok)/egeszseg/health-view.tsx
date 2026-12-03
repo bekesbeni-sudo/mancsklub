@@ -26,42 +26,44 @@ export function HealthView({ pet, today, initialFilter }: { pet: { id: string; n
   // Grouped by year, newest first.
   const years = [...new Set(shown.map((e) => e.on.slice(0, 4)))];
 
+  const countOf = (key: HealthFilter) =>
+    data.events.filter((e: Event) => (key === "all" ? true : key === "prescription" ? e.files.includes("Recept") : e.kind === key)).length;
+
   return (
     <div className="mk-o-cols mk-o-health">
       <div className="mk-o-col">
-        <section className="mk-o-petcard mk-o-glass mk-o-glass--solid" aria-label={h.basics}>
-          <div className="mk-o-petcard__top">
-            <PetAvatar species={pet.species} size={64} />
+        {/* The pet and its basic facts as plain rows, like the balance rows on the home screen */}
+        <section className="mk-o-healthtop" aria-label={h.basics}>
+          <div className="mk-o-bal__top">
+            <h2 className="mk-o-bal__label">{pet.name}</h2>
+            <PetAvatar species={pet.species} size={44} />
+          </div>
+          <div className="mk-o-statrow">
+            <div><span>{h.weight}</span><span className="mk-o-statrow__v">{data.weight}</span></div>
+            <div><span>{h.chip}</span><span className="mk-o-statrow__v">{data.chip}</span></div>
             <div>
-              <span className="mk-o-label">{h.basics}</span>
-              <h2 className="mk-o-petcard__name">{pet.name}</h2>
+              <span>{h.allergy}</span>
+              <span className={`mk-o-statrow__v${data.allergy ? " is-warn" : ""}`}>{data.allergy ?? t.portal.owner.demo.noAllergy}</span>
             </div>
           </div>
-          <dl className="mk-o-facts">
-            <div className="mk-o-fact"><dt>{h.weight}</dt><dd>{data.weight}</dd></div>
-            <div className="mk-o-fact"><dt>{h.chip}</dt><dd>{data.chip}</dd></div>
-            <div className={`mk-o-fact${data.allergy ? " is-warn" : ""}`}>
-              <dt>{h.allergy}</dt>
-              <dd>{data.allergy ?? t.portal.owner.demo.noAllergy}</dd>
-            </div>
-          </dl>
         </section>
 
         {latest && (
-          <Link href="/gazdi/egeszseg/korlap" className="mk-o-row mk-o-new mk-o-acc">
-            <span className="mk-o-tile"><Icon name="folder" size={22} /></span>
+          <Link href="/gazdi/egeszseg/korlap" className="mk-o-banner mk-o-acc">
+            <span className="mk-o-banner__ic"><Icon name="folder" size={24} /></span>
             <span className="mk-o-row__text">
-              <span className="mk-o-row__title">{h.newRecord}</span>
-              <span className="mk-o-row__sub">{latest.type} · {monthDate(latest.on)} · {h.uploadedByClinic}</span>
+              <span className="mk-o-banner__title">{h.newRecord}</span>
+              <span className="mk-o-banner__sub">{latest.type}, {monthDate(latest.on)}</span>
+              <span className="mk-o-banner__sub">{h.uploadedByClinic}</span>
             </span>
-            <span className="mk-o-row__end" style={{ color: "#fff" }}>{h.open}<Icon name="chevron" size={18} strokeWidth={2} /></span>
+            <Icon name="chevron" size={22} strokeWidth={2} />
           </Link>
         )}
 
         {data.upcoming.length > 0 && (
-          <section className="mk-o-box mk-o-glass" aria-labelledby="mk-o-upcoming">
-            <h2 className="mk-o-box__title" id="mk-o-upcoming">{h.upcoming}</h2>
-            <ul className="mk-o-upcoming">
+          <section aria-labelledby="mk-o-upcoming">
+            <h2 className="mk-o-sectitle" id="mk-o-upcoming">{h.upcoming}</h2>
+            <ul className="mk-o-upcoming mk-o-box mk-o-glass">
               {data.upcoming.map((u, i) => (
                 <li key={u.on + u.title}>
                   <span className="mk-o-cal" aria-hidden="true">
@@ -70,57 +72,49 @@ export function HealthView({ pet, today, initialFilter }: { pet: { id: string; n
                   </span>
                   <span className="mk-o-row__text">
                     <span className="mk-o-row__title">{u.title}</span>
-                    <span className="mk-o-row__sub">{u.sub}</span>
+                    <span className="mk-o-row__sub">{h.inDays(days(today, u.on))}, {u.sub.charAt(0).toLowerCase() + u.sub.slice(1)}</span>
                   </span>
-                  <span className="mk-o-upcoming__end">
-                    <span className="mk-o-chip mk-o-chip--tan">{h.inDays(days(today, u.on))}</span>
-                    <CalendarLink href={`/gazdi/naptar/minta/${i}?kedvenc=${encodeURIComponent(pet.id)}`} what={u.title} />
-                  </span>
+                  <CalendarLink href={`/gazdi/naptar/minta/${i}?kedvenc=${encodeURIComponent(pet.id)}`} what={u.title} compact />
                 </li>
               ))}
             </ul>
           </section>
         )}
 
-        <section className={`mk-o-box mk-o-glass mk-o-share${shared ? " is-on" : ""}`}>
-          <div className="mk-o-share__row">
-            <span className="mk-o-tile mk-o-tile--sm"><Icon name={shared ? "check" : "qr"} /></span>
-            <span className="mk-o-row__text">
-              <span className="mk-o-row__title">{h.share}</span>
-              <span className="mk-o-row__sub">{shared ? h.shareOn : h.shareOff}</span>
-            </span>
-            <button type="button" className="mk-o-switch" role="switch" aria-checked={shared} aria-label={h.share} onClick={() => setShared(!shared)}>
-              <span />
-            </button>
+        <section className="mk-o-health__settings" aria-labelledby="mk-o-health-settings">
+          <h2 className="mk-o-menulabel" id="mk-o-health-settings">{h.settings}</h2>
+          <div className="mk-o-menu">
+            <div className="mk-o-menurow">
+              <Icon name={shared ? "check" : "qr"} size={22} />
+              <span className="mk-o-menurow__text">
+                <span className="mk-o-menurow__title">{h.share}</span>
+                <span className={`mk-o-menurow__sub${shared ? " is-ok" : ""}`}>{shared ? h.shareOn : h.shareOff}</span>
+              </span>
+              <button type="button" className="mk-o-switch" role="switch" aria-checked={shared} aria-label={h.share} onClick={() => setShared(!shared)}>
+                <span />
+              </button>
+            </div>
+            <div className="mk-o-menurow" aria-disabled="true">
+              <Icon name="upload" size={22} />
+              <span className="mk-o-menurow__text">
+                <span className="mk-o-menurow__title">{h.upload}</span>
+                <span className="mk-o-menurow__sub">{h.uploadSub}</span>
+              </span>
+              <span className="mk-o-chip">{t.portal.owner.soon}</span>
+            </div>
           </div>
           <p className="mk-o-small">{h.shareHint}</p>
         </section>
-
-        <div className="mk-o-row mk-o-glass mk-o-soon" aria-disabled="true">
-          <span className="mk-o-tile mk-o-tile--sm"><Icon name="upload" /></span>
-          <span className="mk-o-row__text">
-            <span className="mk-o-row__title">{h.upload}</span>
-            <span className="mk-o-row__sub">{h.uploadSub}</span>
-          </span>
-          <span className="mk-o-chip">{t.portal.owner.soon}</span>
-        </div>
       </div>
 
       <div className="mk-o-col">
-        <div className="mk-o-box__head">
-          <h2 className="mk-o-h2" style={{ margin: 0 }}>{h.timeline}</h2>
-          <span className="mk-o-small">{h.newestFirst}</span>
-        </div>
-        <div className="mk-o-filters" role="group" aria-label={h.filter}>
+        <h2 className="mk-o-sectitle">{h.timeline}</h2>
+        {/* Plain text until chosen, then a soft pill; the number says how many entries each holds */}
+        <div className="mk-o-chipseg" role="group" aria-label={h.filter}>
           {(Object.keys(h.filters) as HealthFilter[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={key === filter}
-              onClick={() => setFilter(key)}
-              className={`mk-o-btn ${key === filter ? "mk-o-btn--primary" : "mk-o-btn--glass"}`}
-            >
+            <button key={key} type="button" aria-pressed={key === filter} onClick={() => setFilter(key)} className="mk-o-chipseg__btn">
               {h.filters[key]}
+              <span className="mk-o-chipseg__n">{countOf(key)}</span>
             </button>
           ))}
         </div>
@@ -129,14 +123,14 @@ export function HealthView({ pet, today, initialFilter }: { pet: { id: string; n
           <p className="mk-o-empty mk-o-glass">{h.noEvents}</p>
         ) : (
           years.map((year) => (
-            <section key={year} className="mk-o-year" aria-label={year}>
+            <section key={year} className="mk-o-year mk-o-box mk-o-glass" aria-label={year}>
               <h3 className="mk-o-year__label">{year}</h3>
               <ol className="mk-o-timeline">
                 {shown.filter((e) => e.on.startsWith(year)).map((e) => {
                   const inner = (
                     <>
                       <span className={`mk-o-dot mk-o-dot--${e.kind}`} aria-hidden="true"><Icon name={e.icon as IconName} size={18} /></span>
-                      <span className="mk-o-event__body mk-o-glass">
+                      <span className="mk-o-event__body">
                         <span className="mk-o-event__meta">
                           <span className={`mk-o-kind mk-o-kind--${e.kind}`}>{e.type}</span>
                           <span>{monthDate(e.on)}</span>

@@ -191,16 +191,22 @@ export async function waitingCount(db: Db): Promise<number> {
 export type SuggestionRow = {
   created_at: Date;
   clinic: string;
-  source: "box" | "signup";
+  town: string | null;
+  source: "box" | "signup" | "owner";
   signup_id: string | null;
   email: string | null;
+  owner_id: string | null;
 };
 
 const suggestionRows = `
-  select s.created_at, s.clinic_name as clinic, 'box' as source, w.id as signup_id, w.email
-  from clinic_suggestions s left join waitlist_signups w on w.id = s.signup_id
+  select s.created_at, s.clinic_name as clinic, s.town,
+         case when s.owner_id is not null then 'owner' else 'box' end as source,
+         w.id as signup_id, coalesce(o.email, w.email) as email, s.owner_id
+  from clinic_suggestions s
+  left join waitlist_signups w on w.id = s.signup_id
+  left join owners o on o.id = s.owner_id
   union all
-  select w.created_at, w.current_clinic, 'signup', w.id, w.email
+  select w.created_at, w.current_clinic, null, 'signup', w.id, w.email, null
   from waitlist_signups w where w.current_clinic is not null`;
 
 const pattern = (query: string) => `%${query.trim().replace(/[\\%_]/g, "\\$&")}%`;

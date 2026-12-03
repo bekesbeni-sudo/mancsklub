@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { formsOpen, site } from "@/config/site";
+import { isBot } from "@/lib/bot-check";
 import { getDb } from "@/lib/db";
 import { sendWaitlistConfirmation } from "@/lib/email";
 import {
@@ -57,8 +58,10 @@ export async function joinWaitlist(input: {
   species: string;
   petName: string;
   packageCode: string;
+  referralCode?: string;
 }): Promise<JoinResult> {
   if (!formsOpen()) return { ok: false, message: t.forms.closed };
+  if (await isBot()) return { ok: false, message: t.forms.blocked };
   const parsed = waitlistSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: Object.values(fieldErrors(parsed.error))[0] ?? t.forms.failed };
   try {
@@ -82,7 +85,7 @@ export async function joinWaitlist(input: {
 
 // The clinic box at the bottom of the landing page. Linked to the signup when the visitor has just signed up.
 export async function suggestClinic(input: { clinicName: string; token: string | null }): Promise<void> {
-  if (!formsOpen()) return;
+  if (!formsOpen() || (await isBot())) return;
   const parsed = clinicSuggestionSchema.safeParse(input);
   if (!parsed.success) return;
   try {
@@ -96,6 +99,7 @@ export async function submitClinicInterest(_: FormState, formData: FormData): Pr
   if (!formsOpen()) return { status: "error", message: t.forms.closed };
   const values = formValues(formData);
   if (values.website) return { status: "success" };
+  if (await isBot()) return { status: "error", message: t.forms.blocked, values };
 
   const parsed = clinicSchema.safeParse(values);
   if (!parsed.success) {

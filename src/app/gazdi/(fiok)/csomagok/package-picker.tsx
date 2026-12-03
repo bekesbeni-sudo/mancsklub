@@ -9,11 +9,26 @@ import { t } from "@/messages";
 type Species = "dog" | "cat";
 
 // Pick a package and see the choice. Switching itself is not open yet: the rules for it are not decided.
-export function PackagePicker({ packages, species, current }: { packages: Package[]; species: Species; current: string | null }) {
+export function PackagePicker({
+  packages,
+  species,
+  current,
+  familyPercent,
+  extraPet,
+}: {
+  packages: Package[];
+  species: Species;
+  current: string | null;
+  familyPercent: number;
+  extraPet: boolean;
+}) {
   const p = t.portal.owner.packages;
   const [kind, setKind] = useState<Species>(species);
   const [chosen, setChosen] = useState(current ?? packages[0]?.code);
   const selected = packages.find((pkg) => pkg.code === chosen) ?? packages[0];
+  // The same rounding as when the membership is created (createMembership).
+  const familyFee = (fee: number) => Math.round(fee * (1 - familyPercent / 100));
+  const showFamily = extraPet && familyPercent > 0;
 
   return (
     <>
@@ -24,6 +39,8 @@ export function PackagePicker({ packages, species, current }: { packages: Packag
           </button>
         ))}
       </div>
+
+      {familyPercent > 0 && <p className="mk-o-note mk-o-note--plain">{p.family(familyPercent)}</p>}
 
       <div className="mk-o-plans">
         {packages.map((pkg) => {
@@ -37,6 +54,9 @@ export function PackagePicker({ packages, species, current }: { packages: Packag
                   <span className="mk-o-plan__name">{pkg.name}</span>
                   <span className="mk-o-plan__price">{formatFt(pkg.monthlyFeeFt)}<small>{p.perMonth}</small></span>
                 </span>
+                {showFamily && pkg.code !== current && (
+                  <span className="mk-o-plan__family">{p.familyPrice(`${formatFt(familyFee(pkg.monthlyFeeFt))}${p.perMonth}`)}</span>
+                )}
                 <span className="mk-o-plan__items">{items.join(", ")}</span>
                 {pkg.code === current && <span className="mk-o-chip mk-o-chip--tan" style={{ alignSelf: "flex-start" }}>{p.current}</span>}
               </span>

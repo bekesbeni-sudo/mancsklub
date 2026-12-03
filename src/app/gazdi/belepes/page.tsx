@@ -33,6 +33,9 @@ export default function OwnerLoginPage() {
         </label>
       </ActionForm>
       <p className="mk-o-login__foot">
+        {l.noAccount} <Link href="/gazdi/regisztracio" className="mk-o-link">{l.signup}</Link>
+      </p>
+      <p className="mk-o-login__foot" style={{ marginTop: 8 }}>
         {l.first} <Link href="/gazdi/belepes/jelszo" className="mk-o-link">{l.firstLink}</Link>
       </p>
       <p className="mk-o-login__foot" style={{ marginTop: 8 }}>

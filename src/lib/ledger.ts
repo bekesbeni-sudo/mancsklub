@@ -94,12 +94,26 @@ export async function createMembership(
     );
     if (!pkg) throw new LedgerError("NOT_FOUND");
 
+    // Family discount: when the owner already has another pet with an active membership, this one is an
+    // extra pet and its fee is lowered by the percent in app_settings. The fee stays fixed for the year.
+    const [family] = await tx.query<{ percent: string | null }>(
+      `select (select value from app_settings where key = 'family_discount_percent')::text as percent
+       from pets p
+       where p.id = $1 and exists (
+         select 1 from memberships m join pets o on o.id = m.pet_id
+         where o.owner_id = p.owner_id and o.id <> p.id and m.status = 'active' and m.ends_on > $2::date
+       )`,
+      [input.petId, input.startedOn],
+    );
+    const familyPercent = family?.percent ? Number(family.percent) : 0;
+    const fee = Math.round(pkg.monthly_fee_ft * (1 - familyPercent / 100));
+
     const memberCode = newMemberCode();
     const [membership] = await tx.query<{ id: string }>(
       `insert into memberships (member_code, pet_id, package_code, monthly_fee_ft, started_on, ends_on)
        values ($1, $2, $3, $4, $5::date, ($5::date + interval '12 months')::date)
        returning id`,
-      [memberCode, input.petId, input.packageCode, pkg.monthly_fee_ft, input.startedOn],
+      [memberCode, input.petId, input.packageCode, fee, input.startedOn],
     );
     await tx.query(
       `insert into entitlements (membership_id, service_code, quantity, allowance_ft)
@@ -112,6 +126,7 @@ export async function createMembership(
     await audit(tx, input.actor, "membership.create", "membership", membership.id, {
       packageCode: input.packageCode,
       startedOn: input.startedOn,
+      ...(familyPercent > 0 ? { familyDiscountPercent: familyPercent, listFeeFt: pkg.monthly_fee_ft } : {}),
     });
     return { id: membership.id, memberCode };
   });

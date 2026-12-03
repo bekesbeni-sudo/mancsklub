@@ -1,0 +1,207 @@
+/* Owner app look, part 1 of 2 (2026-12-02): the banking-app shapes, modelled on the Capital.com app
+   and the Packhorse MVP. OwnerShell sets data-look="vilagos" on .mk-o, so these rules and the
+   colours in owner-light.css (part 2, loaded after this file) apply everywhere in the owner app.
+   - Flat tiles with big round corners, no blur on content.
+   - One typeface for everything (--o-face below).
+   - Caramel is the action colour, sage green means "still available".
+   - Four tabs on a fade at the bottom, with a round menu button on its own at the right.
+   This file began as the dark look; the dark, quiet, flat and glass looks were removed on 2026-12-02.
+   Some colour values here are left from the dark look and are overridden in owner-light.css.
+   The motion (pages rising in, the tile menu popping up, the button light sweep) is in owner.css. */
+
+.mk-o[data-look="vilagos"] {
+  --o-bg: #000;
+  --o-text: #fff;
+  --o-muted: #A39A92;
+  --o-line: rgba(255, 255, 255, 0.07);
+  --o-accent: #E3B07B;
+  --o-brown: #D9A66F;
+  --o-ok: #7FC27A;
+  --o-ok-text: #9BD596;
+  --o-ink: #E3B07B;
+  --o-cream: #1A120C;
+  --o-warn: #FF9F6B;
+  --o-glass: #121110;
+  --o-glass-solid: #121110;
+  --o-glass-line: rgba(255, 255, 255, 0.04);
+  --o-pill: rgba(255, 255, 255, 0.08);
+  --o-tan: rgba(255, 255, 255, 0.08);
+  --o-shadow: none;
+  /* One typeface for everything (2026-12-01, owner's wish): Figtree, loaded in owner-shell.tsx, as a
+     free stand-in for the Lassie site's Eina01 (a paid typeface). Change it here. */
+  --o-face: var(--nf-figtree), system-ui, sans-serif;
+  --o-font: var(--o-face);
+  --o-display: var(--o-face);
+  --o-mono: var(--o-face);
+  --d-surface: #121110;
+  --d-surface-2: #1C1A18;
+  --d-hover: #191715;
+  --d-glow: 0 0 24px rgba(217, 150, 90, 0.45);
+  color-scheme: dark;
+  font-variant-numeric: tabular-nums;
+}
+.mk-o[data-look="vilagos"]::before,
+.mk-o[data-look="vilagos"]::after { display: none; }
+.mk-o[data-look="vilagos"] ::selection { background: #D9A66F; color: #1A120C; }
+
+
+/* Surfaces: flat dark tiles */
+.mk-o[data-look="vilagos"] .mk-o-glass:not(.mk-o-nav) { background: var(--d-surface); border: 1px solid var(--o-glass-line); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.mk-o[data-look="vilagos"] :is(.mk-o-box, .mk-o-list, .mk-o-sections, .mk-o-rows, .mk-o-petcard, .mk-o-hero, .mk-o-offer, .mk-o-teaser, .mk-o-empty) { border-radius: 28px; }
+.mk-o[data-look="vilagos"] a.mk-o-glass:hover,
+.mk-o[data-look="vilagos"] a.mk-o-row:hover,
+.mk-o[data-look="vilagos"] a.mk-o-event__link:hover .mk-o-event__body { background: var(--d-hover); }
+/* The feature card (member card, featured perk): dark with a caramel light in the corner */
+.mk-o[data-look="vilagos"] .mk-o-acc { background: radial-gradient(420px circle at 100% 0%, rgba(217, 150, 90, 0.32), transparent 60%), var(--d-surface); border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-acc::before { display: none; }
+.mk-o[data-look="vilagos"] .mk-o-acc .mk-o-btn--primary { background: #E3B07B; color: #1A120C !important; }
+
+/* Type */
+.mk-o[data-look="vilagos"] :is(.mk-o-h1, .mk-o-greet__name, .mk-o-profile__name, .mk-o-petcard__name, .mk-o-feature__title) { font-weight: 800; letter-spacing: -0.045em; }
+.mk-o[data-look="vilagos"] .mk-o-h1 { font-size: 40px; line-height: 1.02; }
+.mk-o[data-look="vilagos"] :is(.mk-o-h2, .mk-o-box__title) { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; }
+.mk-o[data-look="vilagos"] .mk-o-wordmark { color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-wordmark span { color: #D9A66F; }
+.mk-o[data-look="vilagos"] .mk-o-member__code,
+.mk-o[data-look="vilagos"] .mk-o-qrcard__code { font-family: var(--o-font); font-weight: 600; letter-spacing: 0.12em; }
+
+/* Buttons: caramel pill with a soft glow; the light sweep comes from owner.css */
+.mk-o[data-look="vilagos"] .mk-o-btn { min-height: 48px; font-size: 15px; }
+.mk-o[data-look="vilagos"] .mk-o-btn--primary { background: #D9A66F; color: #1A120C !important; box-shadow: var(--d-glow); }
+.mk-o[data-look="vilagos"] .mk-o-btn--primary:hover { background: #E8B985; box-shadow: 0 0 36px rgba(217, 150, 90, 0.65); }
+.mk-o[data-look="vilagos"] .mk-o-btn--glass { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mk-o[data-look="vilagos"] .mk-o-btn--glass:hover { background: rgba(255, 255, 255, 0.1); }
+.mk-o[data-look="vilagos"] .mk-o-icon-btn { color: #fff !important; }
+
+/* Chips, segments, small parts */
+.mk-o[data-look="vilagos"] .mk-o-chip { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-chip--tan { background: rgba(217, 150, 90, 0.14); color: #E8C49E; }
+.mk-o[data-look="vilagos"] .mk-o-chip--ok { background: rgba(127, 194, 122, 0.14); color: var(--o-ok-text); }
+.mk-o[data-look="vilagos"] .mk-o-chip--warn { background: rgba(255, 159, 107, 0.14); color: var(--o-warn); }
+.mk-o[data-look="vilagos"] :is(.mk-o-seg, .mk-o-pets) { background: none; border: 0; }
+.mk-o[data-look="vilagos"] .mk-o-seg > *,
+.mk-o[data-look="vilagos"] .mk-o-pet-pill { background: transparent; border: 0; color: var(--o-muted) !important; box-shadow: none; }
+.mk-o[data-look="vilagos"] :is(.mk-o-seg > [aria-current="true"], .mk-o-seg > [aria-pressed="true"], .mk-o-pet-pill[aria-current="true"]) { background: var(--d-surface-2); color: #fff !important; box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-tile { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.85); }
+.mk-o[data-look="vilagos"] .mk-o-avatar { background: var(--d-surface-2); color: #E3B07B; }
+.mk-o[data-look="vilagos"] :is(.mk-o-profile, .mk-o-petcard__top) .mk-o-avatar { border: 0; box-shadow: none; }
+.mk-o[data-look="vilagos"] :is(.mk-o-fact, .mk-o-none) { background: rgba(255, 255, 255, 0.05); border-color: transparent; }
+.mk-o[data-look="vilagos"] .mk-o-fact.is-warn dd { color: var(--o-warn); }
+.mk-o[data-look="vilagos"] .mk-o-note { background: rgba(217, 150, 90, 0.1); border-color: rgba(217, 150, 90, 0.3); color: #E8C49E; }
+.mk-o[data-look="vilagos"] .mk-o-cal { background: var(--d-surface-2); border: 0; color: #fff; box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-cal-btn { background: rgba(255, 255, 255, 0.08); border-color: transparent; color: #fff !important; box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-cal-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.mk-o[data-look="vilagos"] .mk-o-dot { background: var(--d-surface); }
+.mk-o[data-look="vilagos"] .mk-o-event::before { background: rgba(255, 255, 255, 0.1); }
+.mk-o[data-look="vilagos"] .mk-o-event__new { background: #D9A66F; color: #1A120C; }
+.mk-o[data-look="vilagos"] .mk-o-file { background: rgba(255, 159, 107, 0.12); }
+.mk-o[data-look="vilagos"] .mk-o-switch { background: rgba(255, 255, 255, 0.16); }
+.mk-o[data-look="vilagos"] .mk-o-switch[aria-checked="true"] { background: var(--o-ok); }
+.mk-o[data-look="vilagos"] .mk-o-bar { background: rgba(255, 255, 255, 0.1); }
+.mk-o[data-look="vilagos"] :is(.mk-o-refer__code, .mk-o-invite-clinic, .mk-o-dev) { background: rgba(217, 150, 90, 0.06); border-color: rgba(217, 150, 90, 0.3); }
+.mk-o[data-look="vilagos"] .mk-o-code { background: rgba(127, 194, 122, 0.08); border-color: rgba(127, 194, 122, 0.25); }
+.mk-o[data-look="vilagos"] .mk-o-logo { background: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-feature__value { color: #E8C49E; }
+.mk-o[data-look="vilagos"] .mk-o-member .mk-o-btn { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); }
+
+/* Clinics: the map in dark, the sheet and search as dark panels */
+.mk-o[data-look="vilagos"] :is(.mk-o-map, .mk-o-minimap) { background: #16140F; }
+.mk-o[data-look="vilagos"] :is(.mk-o-map, .mk-o-minimap) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(0.6) brightness(0.78) contrast(0.95) sepia(0.15); }
+.mk-o[data-look="vilagos"] .mk-o-map .leaflet-control-zoom a { background: rgba(18, 17, 16, 0.9); color: #fff; border-color: rgba(255, 255, 255, 0.12); }
+.mk-o[data-look="vilagos"] :is(.mk-o-sheet, .mk-o-choice) { background: rgba(18, 17, 16, 0.96); box-shadow: none; border: 1px solid rgba(255, 255, 255, 0.05); }
+.mk-o[data-look="vilagos"] :is(.mk-o-search label, .mk-o-locate) { background: rgba(18, 17, 16, 0.92); border: 1px solid rgba(255, 255, 255, 0.08); color: var(--o-muted); }
+.mk-o[data-look="vilagos"] .mk-o-search input { color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-sheet__grip { background: rgba(255, 255, 255, 0.25); }
+.mk-o[data-look="vilagos"] .mk-o-clinic.is-on { background: rgba(217, 150, 90, 0.1); }
+.mk-o[data-look="vilagos"] :is(.mk-o-clinic__ic, .mk-o-pin.is-on) { background: #D9A66F; color: #1A120C; box-shadow: none; }
+.mk-o[data-look="vilagos"] .mk-o-pin { background: #121110; border-color: #D9A66F; color: #E3B07B; }
+.mk-o[data-look="vilagos"] .mk-o-pin.is-on { border-color: #000; }
+.mk-o[data-look="vilagos"] .mk-o-mapcard__bar.mk-o-glass { background: rgba(18, 17, 16, 0.92); border-radius: 20px; }
+
+/* Member card full screen: a dark card around the white code */
+.mk-o[data-look="vilagos"] .mk-o-qrcard { background: var(--d-surface); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05); }
+.mk-o[data-look="vilagos"] :is(.mk-o-qrcard__tier, .mk-o-qrcard__hint) { color: var(--o-muted); }
+.mk-o[data-look="vilagos"] .mk-o-plan { border-color: rgba(255, 255, 255, 0.1); background: var(--d-surface); color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-plan[aria-pressed="true"] { border-color: #D9A66F; background: #1A1510; }
+.mk-o[data-look="vilagos"] .mk-o-plan__radio { border-color: rgba(255, 255, 255, 0.3); }
+.mk-o[data-look="vilagos"] .mk-o-plan[aria-pressed="true"] .mk-o-plan__radio { background: #D9A66F; color: #1A120C; }
+
+/* Home, Capital style: a big figure, plain rows, section titles with a chevron, and dark tiles */
+.mk-o[data-look="vilagos"] .mk-o-bal__num { font-weight: 800; letter-spacing: -0.05em; }
+.mk-o[data-look="vilagos"] .mk-o-bal__dec { color: rgba(255, 255, 255, 0.42); }
+/* The home figure: a quiet label naming the pet, the big number, the meter. Then the membership facts
+   as one grouped card with thin lines between the rows, instead of three separate cards. */
+.mk-o[data-look="vilagos"] .mk-o-bal { gap: 8px; }
+.mk-o[data-look="vilagos"] .mk-o-bal__label { font-size: 15px; font-weight: 500; color: var(--o-muted); }
+.mk-o[data-look="vilagos"] .mk-o-bal__num { margin: 0; font-size: 68px; }
+.mk-o[data-look="vilagos"] .mk-o-bal__sub { font-size: 15px; }
+.mk-o[data-look="vilagos"] .mk-o-bal .mk-o-meter { margin-top: 6px; }
+.mk-o[data-look="vilagos"] .mk-o-statrow { gap: 0; border-radius: 24px; overflow: hidden; background: var(--d-surface); }
+.mk-o[data-look="vilagos"] .mk-o-statrow > * { min-height: 56px; border: 0; border-radius: 0; background: none; }
+.mk-o[data-look="vilagos"] .mk-o-statrow > * + * { background: linear-gradient(var(--o-line), var(--o-line)) 20px 0 / calc(100% - 40px) 1px no-repeat; }
+.mk-o[data-look="vilagos"] .mk-o-statrow > a:hover { background-color: var(--d-hover); }
+.mk-o[data-look="vilagos"] .mk-o-statrow > a:active { transform: none; }
+.mk-o[data-look="vilagos"] .mk-o-statrow .mk-o-cal-btn { width: 36px; height: 36px; }
+.mk-o[data-look="vilagos"] .mk-o-meter > span { background: rgba(255, 255, 255, 0.1); }
+.mk-o[data-look="vilagos"] .mk-o-meter > span.is-left { background: var(--o-ok); box-shadow: 0 0 10px rgba(127, 194, 122, 0.35); }
+.mk-o[data-look="vilagos"] .mk-o-member--home .mk-o-member__qr { box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); }
+
+/* Tab bar on a phone: tabs on a fade to black, the current one white; the round menu button beside it */
+@media (max-width: 959px) {
+  .mk-o[data-look="vilagos"] .mk-o-nav { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .mk-o[data-look="vilagos"] .mk-o-nav::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: 160px; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.95) 55%, #000); }
+  .mk-o[data-look="vilagos"] .mk-o-nav__lens { display: none; }
+  .mk-o[data-look="vilagos"] .mk-o-nav { left: 4px; right: calc(12px + 62px + 4px); padding: 0; }
+  .mk-o[data-look="vilagos"] .mk-o-nav a { color: rgba(255, 255, 255, 0.5); font-size: 11.5px; font-weight: 500; letter-spacing: -0.015em; transition: color 0.2s; }
+  .mk-o[data-look="vilagos"] .mk-o-menu-btn { right: 12px; width: 62px; height: 62px; bottom: calc(var(--o-nav-bottom) + 3px); }
+  .mk-o[data-look="vilagos"] .mk-o-nav a.is-lit { color: #fff; font-weight: 600; }
+  .mk-o[data-look="vilagos"] .mk-o-nav a.is-lit svg { transform: none; }
+}
+.mk-o[data-look="vilagos"] .mk-o-menu-btn { background: var(--d-surface); border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+
+/* The tile menu */
+.mk-o[data-look="vilagos"] .mk-o-tilemenu { background: rgba(0, 0, 0, 0.55); }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile { background: rgba(18, 17, 16, 0.92); color: #fff !important; font-size: 17px; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile:hover { background: #1A1816; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__sub { color: rgba(255, 255, 255, 0.55); }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__ic { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.85); }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-card { border: 1px solid rgba(217, 150, 90, 0.7); background: radial-gradient(260px circle at 100% 0%, rgba(217, 150, 90, 0.42), transparent 60%), #2A1C12; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-card .mk-o-tilemenu__ic { background: #D9A66F; color: #1A120C; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-card .mk-o-tilemenu__sub { color: #E8C49E; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-sage { border: 1px solid rgba(127, 194, 122, 0.4); background: radial-gradient(200px circle at 100% 0%, rgba(127, 194, 122, 0.28), transparent 60%), #131712; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-sage .mk-o-tilemenu__ic { background: var(--o-ok); color: #0E160D; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-blue { border: 1px solid rgba(110, 165, 235, 0.45); background: radial-gradient(200px circle at 100% 0%, rgba(110, 165, 235, 0.3), transparent 60%), #10141A; }
+.mk-o[data-look="vilagos"] .mk-o-tilemenu__tile.is-blue .mk-o-tilemenu__ic { background: #7DB2F2; color: #0B1420; }
+
+/* Top bar */
+.mk-o[data-look="vilagos"] .mk-o-topbar__search { color: rgba(255, 255, 255, 0.62) !important; }
+.mk-o[data-look="vilagos"] .mk-o-topbar__search:hover { color: #fff !important; }
+
+/* Computer: a dark sidebar */
+@media (min-width: 960px) {
+  .mk-o[data-look="vilagos"] .mk-o-nav.mk-o-glass { background: var(--d-surface); border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .mk-o[data-look="vilagos"] .mk-o-nav a { color: rgba(255, 255, 255, 0.55); }
+  .mk-o[data-look="vilagos"] .mk-o-nav a:hover { color: #fff; }
+  .mk-o[data-look="vilagos"] .mk-o-nav a[aria-current="page"] { background: rgba(255, 255, 255, 0.1); color: #fff; }
+}
+
+
+/* Account screen, chips and banner on black */
+.mk-o[data-look="vilagos"] .mk-o-acct__avatar { background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.85); }
+.mk-o[data-look="vilagos"] .mk-o-acct__tile { background: var(--d-surface); }
+.mk-o[data-look="vilagos"] .mk-o-acct__tile:hover { background: var(--d-hover); }
+.mk-o[data-look="vilagos"] .mk-o-acct__tile svg,
+.mk-o[data-look="vilagos"] .mk-o-menurow > svg { color: rgba(255, 255, 255, 0.7); }
+.mk-o[data-look="vilagos"] .mk-o-chipseg__btn[aria-pressed="true"] { background: var(--d-surface-2); color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-chipseg__n { background: rgba(255, 255, 255, 0.09); color: #fff; }
+.mk-o[data-look="vilagos"] .mk-o-banner__ic { background: #D9A66F; color: #1A120C; }
+.mk-o[data-look="vilagos"] :is(.mk-o-refer, .mk-o-invite) .mk-o-tile { background: rgba(217, 150, 90, 0.16); color: #E3B07B; }
+.mk-o[data-look="vilagos"] .mk-o-how__n { background: var(--d-surface-2); color: #E3B07B; }
+.mk-o[data-look="vilagos"] .mk-o-offer__deal { padding: 0; border: 0; background: none; }
+.mk-o[data-look="vilagos"] .mk-o-offer__value { color: #fff; font-weight: 800; letter-spacing: -0.04em; }
+.mk-o[data-look="vilagos"] .mk-o-year__label { color: var(--o-muted); }
+
+/* Clinics page cards */
+.mk-o[data-look="vilagos"] .mk-o-ccard__stats > div { background: var(--d-surface-2); }
+.mk-o[data-look="vilagos"] .mk-o-ccard.is-on { border-color: #D9A66F !important; }
+.mk-o[data-look="vilagos"] .mk-o-mapbox { border: 1px solid rgba(255, 255, 255, 0.05); }

@@ -1,3 +1,3 @@
-import { Loading } from "@/components/shell";
+import { OwnerLoadingScreen } from "@/components/owner-shell";
 
-export default Loading;
+export default OwnerLoadingScreen;

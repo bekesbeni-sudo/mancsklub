@@ -66,10 +66,12 @@ export default async function SuggestedClinicsPage({ searchParams }: PageProps<"
                 {rows.map((row, index) => (
                   <tr key={`${row.signup_id ?? "x"}-${index}`}>
                     <td>{formatDate(new Date(row.created_at))}</td>
-                    <td>{row.clinic}</td>
-                    <td>{row.source === "box" ? s.fromBox : s.fromSignup}</td>
+                    <td>{row.town ? `${row.clinic}, ${row.town}` : row.clinic}</td>
+                    <td>{row.source === "owner" ? s.fromOwner : row.source === "box" ? s.fromBox : s.fromSignup}</td>
                     <td>
-                      {row.email ? (
+                      {row.owner_id ? (
+                        <Link href={`/admin/gazdik/${row.owner_id}`}>{row.email}</Link>
+                      ) : row.email ? (
                         <Link href={`/admin/varolista?q=${encodeURIComponent(row.email)}`}>{row.email}</Link>
                       ) : (
                         <span className="mk-muted">{s.anonymous}</span>
