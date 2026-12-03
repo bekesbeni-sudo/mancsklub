@@ -4,6 +4,7 @@ import { Icon } from "@/components/owner-icons";
 import { pickPet } from "@/components/owner-ui";
 import { requireOwner } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { demoCheckoutOpen } from "@/lib/demo";
 import { familyDiscountPercent } from "@/lib/engagement";
 import { ownerPets } from "@/lib/owner";
 import { getPackages } from "@/lib/queries";
@@ -33,7 +34,7 @@ export default async function OwnerPackagesPage({ searchParams }: PageProps<"/ga
           {pet && <p className="mk-o-sub" style={{ margin: 0 }}>{p.sub(pet.name)}</p>}
         </div>
       </div>
-      <PackagePicker packages={packages} species={pet?.species ?? "dog"} current={pet?.state === "active" ? pet.package_code : null} familyPercent={family} extraPet={extraPet} />
+      <PackagePicker packages={packages} species={pet?.species ?? "dog"} current={pet?.state === "active" ? pet.package_code : null} familyPercent={family} extraPet={extraPet} checkoutFor={pet && pet.state !== "active" && demoCheckoutOpen() ? pet.pet_id : null} />
     </div>
   );
 }

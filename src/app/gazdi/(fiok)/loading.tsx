@@ -1,3 +1,10 @@
-import { Loading } from "@/components/shell";
+import { OwnerLoader } from "@/components/owner-loader";
 
-export default Loading;
+// Inside the app frame (tab bar stays), the paw animation while a page loads.
+export default function OwnerPageLoading() {
+  return (
+    <div className="mk-o-loader--inline">
+      <OwnerLoader />
+    </div>
+  );
+}

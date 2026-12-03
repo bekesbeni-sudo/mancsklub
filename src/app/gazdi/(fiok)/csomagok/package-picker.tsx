@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/owner-icons";
 import { formatFt } from "@/lib/format";
@@ -8,19 +9,22 @@ import { t } from "@/messages";
 
 type Species = "dog" | "cat";
 
-// Pick a package and see the choice. Switching itself is not open yet: the rules for it are not decided.
+// Pick a package and see the choice. A pet without a membership goes on to the summary and the test
+// payment where that is open (checkoutFor). Switching an active membership is not open: its rules are not decided.
 export function PackagePicker({
   packages,
   species,
   current,
   familyPercent,
   extraPet,
+  checkoutFor,
 }: {
   packages: Package[];
   species: Species;
   current: string | null;
   familyPercent: number;
   extraPet: boolean;
+  checkoutFor: string | null;
 }) {
   const p = t.portal.owner.packages;
   const [kind, setKind] = useState<Species>(species);
@@ -71,11 +75,23 @@ export function PackagePicker({
             <span className="mk-o-small">{p.selected}</span>
             <span className="mk-o-choice__name">{selected.name} · {formatFt(selected.monthlyFeeFt)}{p.perMonth}</span>
           </div>
-          <button type="button" className="mk-o-btn mk-o-btn--primary mk-o-btn--lg mk-o-btn--block" disabled aria-describedby="mk-o-switch-soon">
-            {p.next}
-            <Icon name="chevron" size={18} strokeWidth={2} />
-          </button>
-          <p id="mk-o-switch-soon" className="mk-o-small">{p.nextSoon}</p>
+          {checkoutFor ? (
+            <Link
+              href={`/gazdi/csomagok/fizetes?kedvenc=${encodeURIComponent(checkoutFor)}&csomag=${encodeURIComponent(selected.code)}`}
+              className="mk-o-btn mk-o-btn--primary mk-o-btn--lg mk-o-btn--block"
+            >
+              {p.next}
+              <Icon name="chevron" size={18} strokeWidth={2} />
+            </Link>
+          ) : (
+            <>
+              <button type="button" className="mk-o-btn mk-o-btn--primary mk-o-btn--lg mk-o-btn--block" disabled aria-describedby="mk-o-switch-soon">
+                {p.next}
+                <Icon name="chevron" size={18} strokeWidth={2} />
+              </button>
+              <p id="mk-o-switch-soon" className="mk-o-small">{p.nextSoon}</p>
+            </>
+          )}
         </div>
       )}
     </>

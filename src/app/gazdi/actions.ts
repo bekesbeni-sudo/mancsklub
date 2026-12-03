@@ -10,9 +10,11 @@ import { formsOpen, site } from "@/config/site";
 import { endSession, getOwner, setViewAs, startSession } from "@/lib/auth";
 import { isBot } from "@/lib/bot-check";
 import { getDb } from "@/lib/db";
+import { demoCheckoutOpen } from "@/lib/demo";
 import { addOwnerClinicInvite, setReminders } from "@/lib/engagement";
+import { createMembership } from "@/lib/ledger";
 import { sendLoginLink } from "@/lib/email";
-import { createLoginToken, loginWithPassword, setPasswordWithLink, signUpOwner } from "@/lib/owner";
+import { createLoginToken, loginWithPassword, ownerPets, setPasswordWithLink, signUpOwner } from "@/lib/owner";
 import { hashPassword } from "@/lib/passwords";
 import { t } from "@/messages";
 import { fieldErrors, ownerSignupSchema } from "@/lib/validation";
@@ -144,4 +146,27 @@ export async function toggleReminders(form: FormData) {
   if (owner.viewedBy) return;
   await setReminders(await getDb(), owner.id, form.get("on") === "1");
   revalidatePath("/gazdi/profil");
+}
+
+// The test checkout: starts the membership without payment, on preview links and locally only.
+// The pet must be the owner's own and must not have an active membership (switching rules are not decided).
+export async function demoCheckout(_: ActionState, form: FormData): Promise<ActionState> {
+  const c = t.portal.owner.checkout;
+  if (!demoCheckoutOpen()) return { error: c.closed };
+  const owner = await getOwner();
+  if (!owner) redirect("/gazdi/udv");
+  if (owner.viewedBy) return { error: c.viewOnly };
+  const db = await getDb();
+  const pet = (await ownerPets(db, owner.id)).find((p) => p.pet_id === String(form.get("pet") ?? ""));
+  if (!pet) return { error: c.failed };
+  if (pet.state === "active") return { error: c.hasMembership };
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Budapest" }).format(new Date());
+  try {
+    await createMembership(db, { petId: pet.pet_id, packageCode: String(form.get("package") ?? ""), startedOn: today, actor: `owner-test-checkout:${owner.id}` });
+  } catch (error) {
+    console.error("Test checkout failed", error);
+    return { error: c.failed };
+  }
+  revalidatePath("/gazdi", "layout");
+  redirect(`/gazdi/csomagok/kesz?kedvenc=${encodeURIComponent(pet.pet_id)}`);
 }

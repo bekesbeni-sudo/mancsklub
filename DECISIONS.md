@@ -429,3 +429,10 @@ Benjamin decided that owners will use a real app from the App Store and Google P
 - Signups on a preview link go to the test database only. It has the tables and packages from the migrations, but no partner clinics, so the map is empty there.
 - Migrations were applied to it with a one-off script that records them in `preview_migrations` (RLS on, no grants). New migrations must be applied there too before a preview that needs them.
 - Previews stay behind Vercel's login; partners get a shareable link from the Vercel toolbar's Share button.
+
+## 2026-12-03: Test checkout and pet photo preview
+
+- Benjamin's choice: on preview links and the developer's computer, a pet without a membership can go all the way: package, summary (fee with any family discount, 12 months, what the year includes), a test payment with no card and no money, then "[név] tagsága elindult" with the member id and the card. The test payment starts a real membership in that database (`createMembership`, audit actor `owner-test-checkout:<owner id>`).
+- The switch is `demoCheckoutOpen()` in `src/lib/demo.ts`: open when `NODE_ENV` is development or `VERCEL_ENV` is preview, so never on the live site, where the button stays "hamarosan". Switching an active membership stays closed, as its rules are not decided.
+- The home page's pet photo has a camera button. The picked photo is shrunk and kept only in that phone's browser, to show the feature; storing photos on the server still needs decisions (storage, consent, moderation).
+- The page loading state inside the app is now the paw animation too.

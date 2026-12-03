@@ -250,3 +250,7 @@
   .mk-o-loader__paw { animation: none; opacity: 1; }
   .mk-o-welcome__dots button, .mk-o-welcome__dots button::after, .mk-o-signup__progress span { transition: none; }
 }
+
+/* Inside the app frame the loader sits in the page area, under the top bar and above the tab bar. */
+.mk-o-loader--inline .mk-o-loader { min-height: 50vh; padding: 0; }
+.mk-o-loader--inline .mk-o-loader__mark { width: 64px; height: 64px; border-radius: 18px; }

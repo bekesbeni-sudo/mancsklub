@@ -11,6 +11,7 @@ import { ownerSavingsThisYear } from "@/lib/engagement";
 import { ownerPets, ownerVisits, partnerClinics } from "@/lib/owner";
 import { t } from "@/messages";
 import { PetNameSwitch } from "@/components/owner-pet-switch";
+import { PetPhotoPicker } from "@/components/owner-pet-photo";
 import { ClinicPreview } from "./clinic-preview";
 
 export const instant = false;
@@ -89,7 +90,7 @@ export default async function OwnerHomePage({ searchParams }: PageProps<"/gazdi"
       {pet ? (
         <header className="mk-o-hero">
           <div className="mk-o-hero__pet">
-            <PetAvatar species={pet.species} photo={samples ? o.demo.petPhotos[pet.species] : null} size={104} />
+            <PetPhotoPicker key={pet.pet_id} petId={pet.pet_id} species={pet.species} fallback={samples ? o.demo.petPhotos[pet.species] : null} size={104} />
             <div className="mk-o-hero__text">
               <PetNameSwitch
                 pets={pets.map((p) => ({ pet_id: p.pet_id, name: p.name, species: p.species, photo: samples ? o.demo.petPhotos[p.species] : null }))}

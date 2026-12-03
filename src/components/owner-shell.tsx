@@ -3,6 +3,7 @@ import { Figtree } from "next/font/google";
 import "@/styles/owner-app.css";
 import "@/styles/owner-light.css";
 import "@/styles/owner-start.css";
+import "@/styles/owner-checkout.css";
 import { OwnerBackdrop } from "./owner-backdrop";
 import { OwnerLoader } from "./owner-loader";
 import { OwnerNav, OwnerTopBar } from "./owner-nav";

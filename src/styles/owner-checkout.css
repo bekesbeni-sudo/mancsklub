@@ -1,0 +1,83 @@
+/* The test checkout (summary, done screen) and the pet photo button on the home page (2026-12-03).
+   Colours follow owner-light.css. */
+
+/* The pet photo with a round camera button on its lower right edge. */
+.mk-o-petphoto { position: relative; display: inline-flex; }
+.mk-o-petphoto__btn {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #22180F;
+  color: #fff;
+  box-shadow: 0 0 0 3px #fff;
+  cursor: pointer;
+}
+.mk-o-petphoto input:focus-visible + .mk-o-petphoto__btn,
+.mk-o-petphoto:has(input:focus-visible) .mk-o-petphoto__btn { outline: 3px solid #A9642C; outline-offset: 2px; }
+
+/* Summary before the test payment. */
+.mk-o-checkout { display: flex; flex-direction: column; gap: 18px; }
+.mk-o-checkout__head { display: flex; align-items: center; gap: 14px; }
+.mk-o[data-look] .mk-o-checkout__head .mk-o-h1 { font-size: 28px; }
+.mk-o-checkout__pet { display: flex; align-items: center; gap: 14px; }
+.mk-o-checkout__pet .mk-o-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.mk-o-checkout__pkg { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: #22180F; }
+.mk-o-checkout__pet .mk-o-sub { margin: 2px 0 0; }
+
+.mk-o-checkout__rows { margin: 0; padding: 4px 18px; border-radius: 24px; background: #F4F2EF; }
+.mk-o-checkout__rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; }
+.mk-o-checkout__rows > div + div { border-top: 1px solid rgba(60, 38, 20, 0.08); }
+.mk-o-checkout__rows dt { font-size: 15px; color: #776A5F; }
+.mk-o-checkout__rows dd { margin: 0; text-align: right; font-size: 16px; font-weight: 700; color: #22180F; }
+.mk-o-checkout__rows dd small { display: block; font-size: 12px; font-weight: 600; color: #3B8237; }
+
+.mk-o-checkout__items h2 { margin: 0 0 10px; font-size: 17px; font-weight: 800; color: #22180F; }
+.mk-o-checkout__items ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mk-o-checkout__items li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 1.35; color: #22180F; }
+.mk-o-checkout__items li svg { flex: none; margin-top: 1px; color: #3B8237; }
+
+/* The notice that no money moves: dashed, so it reads as a note and not a real payment form. */
+.mk-o-checkout__test { padding: 14px 16px; border: 1.5px dashed rgba(169, 100, 44, 0.45); border-radius: 18px; background: #FFF8F0; }
+.mk-o-checkout__test strong { font-size: 15px; color: #22180F; }
+.mk-o-checkout__test p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: #776A5F; }
+.mk-o-checkout__pay { display: grid; gap: 10px; }
+.mk-o-checkout__pay .mk-o-btn { box-sizing: border-box; }
+
+/* After the payment: the pet with a green tick, the member id and two ways on. */
+.mk-o-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding-top: 6vh; }
+.mk-o-done__badge { position: relative; margin-bottom: 10px; animation: mk-done-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+.mk-o-done__badge .mk-o-avatar { box-shadow: 0 0 0 5px #fff, 0 16px 34px -14px rgba(60, 38, 20, 0.45); }
+.mk-o-done__badge .mk-o-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.mk-o-done__check {
+  position: absolute;
+  right: -4px;
+  bottom: 2px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #6BB266;
+  color: #fff;
+  box-shadow: 0 0 0 4px #fff;
+}
+.mk-o-done__title { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: #22180F; }
+.mk-o-done__text { margin: 0; max-width: 30ch; font-size: 16px; line-height: 1.45; color: #776A5F; }
+.mk-o-done__code { display: flex; flex-direction: column; gap: 2px; margin: 8px 0 0; padding: 12px 22px; border-radius: 18px; background: #F4F2EF; }
+.mk-o-done__code span { font-size: 13px; color: #776A5F; }
+.mk-o-done__code strong { font-size: 18px; letter-spacing: 0.08em; color: #22180F; }
+.mk-o-done__actions { display: grid; gap: 10px; width: 100%; margin-top: 18px; }
+.mk-o-done__actions .mk-o-btn { box-sizing: border-box; }
+
+@keyframes mk-done-pop {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-o-done__badge { animation: none; }
+}
